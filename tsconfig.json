@@ -23,6 +23,7 @@
     "declaration": false,
     "experimentalDecorators": true,
     "moduleResolution": "bundler",
+    "rewriteRelativeImportExtensions": true,
     "importHelpers": true,
     "isolatedModules": true,
     "esModuleInterop": true,

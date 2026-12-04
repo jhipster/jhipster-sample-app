@@ -26,7 +26,6 @@ describe('Main', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService(),
-        Title,
         {
           provide: AccountService,
           useValue: {

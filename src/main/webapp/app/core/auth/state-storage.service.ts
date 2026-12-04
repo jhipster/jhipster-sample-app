@@ -22,7 +22,6 @@ export class StateStorageService {
   }
 
   storeAuthenticationToken(authenticationToken: string, rememberMe: boolean): void {
-    authenticationToken = JSON.stringify(authenticationToken);
     this.clearAuthenticationToken();
     if (rememberMe) {
       localStorage.setItem(this.authenticationKey, authenticationToken);
@@ -33,7 +32,7 @@ export class StateStorageService {
 
   getAuthenticationToken(): string | null {
     const authenticationToken = localStorage.getItem(this.authenticationKey) ?? sessionStorage.getItem(this.authenticationKey);
-    return authenticationToken ? (JSON.parse(authenticationToken) as string | null) : authenticationToken;
+    return authenticationToken;
   }
 
   clearAuthenticationToken(): void {

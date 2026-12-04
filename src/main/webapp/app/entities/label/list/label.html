@@ -4,16 +4,11 @@
 
     <div class="d-flex justify-content-end">
       <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
-        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <fa-icon icon="arrows-rotate" [animation]="isLoading() ? 'spin' : undefined" />
         <span jhiTranslate="jhipsterSampleApplicationApp.label.home.refreshListLabel">Refresh list</span>
       </button>
 
-      <button
-        id="jh-create-entity"
-        data-cy="entityCreateButton"
-        class="btn btn-primary jh-create-entity create-label"
-        [routerLink]="['/label/new']"
-      >
+      <button id="jh-create-entity" data-cy="entityCreateButton" class="btn btn-primary" [routerLink]="['/label/new']">
         <fa-icon icon="plus" />
         <span jhiTranslate="jhipsterSampleApplicationApp.label.home.createLabel">Create a new Label</span>
       </button>
@@ -32,7 +27,7 @@
     <div class="table-responsive table-entities" id="entities">
       <table class="table table-striped" aria-describedby="page-heading">
         <thead>
-          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+          <tr jhiSort [sortState]="sortState()" (sortStateChange)="sortState.set($event); navigateToWithComponentValues($event)">
             <th scope="col" jhiSortBy="id">
               <div class="d-flex">
                 <span jhiTranslate="global.field.id">ID</span>
@@ -45,11 +40,6 @@
                 <fa-icon class="p-1" icon="sort" />
               </div>
             </th>
-            <th scope="col">
-              <div class="d-flex">
-                <span jhiTranslate="jhipsterSampleApplicationApp.label.operation">Operation</span>
-              </div>
-            </th>
             <th scope="col"></th>
           </tr>
         </thead>
@@ -60,14 +50,6 @@
                 <a [routerLink]="['/label', label.id, 'view']">{{ label.id }}</a>
               </td>
               <td>{{ label.label }}</td>
-              <td>
-                @for (operation of label.operations; track $index; let last = $last) {
-                  <span>
-                    <a class="form-control-static" [routerLink]="['/operation', operation.id, 'view']">{{ operation.id }}</a
-                    >{{ last ? '' : ', ' }}
-                  </span>
-                }
-              </td>
               <td class="text-end">
                 <div class="btn-group">
                   <a [routerLink]="['/label', label.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
@@ -76,7 +58,7 @@
                   </a>
 
                   <a [routerLink]="['/label', label.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
-                    <fa-icon icon="pencil-alt" />
+                    <fa-icon icon="pencil" />
                     <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Edit</span>
                   </a>
 

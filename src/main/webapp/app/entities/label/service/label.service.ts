@@ -5,9 +5,8 @@ import { Observable } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
 import { createRequestOption } from 'app/core/request';
+import { entityUrl } from 'app/shared/jhipster/entity-url';
 import { ILabel, NewLabel } from '../label.model';
-
-export type PartialUpdateLabel = Partial<ILabel> & Pick<ILabel, 'id'>;
 
 @Service()
 export class LabelsService {
@@ -36,15 +35,11 @@ export class LabelService extends LabelsService {
   }
 
   update(label: ILabel): Observable<ILabel> {
-    return this.http.put<ILabel>(`${this.resourceUrl}/${encodeURIComponent(this.getLabelIdentifier(label))}`, label);
-  }
-
-  partialUpdate(label: PartialUpdateLabel): Observable<ILabel> {
-    return this.http.patch<ILabel>(`${this.resourceUrl}/${encodeURIComponent(this.getLabelIdentifier(label))}`, label);
+    return this.http.put<ILabel>(entityUrl(this.resourceUrl, this.getLabelIdentifier(label)), label);
   }
 
   find(id: number): Observable<ILabel> {
-    return this.http.get<ILabel>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+    return this.http.get<ILabel>(entityUrl(this.resourceUrl, id));
   }
 
   query(req?: any): Observable<HttpResponse<ILabel[]>> {
@@ -53,7 +48,7 @@ export class LabelService extends LabelsService {
   }
 
   delete(id: number): Observable<undefined> {
-    return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+    return this.http.delete<undefined>(entityUrl(this.resourceUrl, id));
   }
 
   getLabelIdentifier(label: Pick<ILabel, 'id'>): number {

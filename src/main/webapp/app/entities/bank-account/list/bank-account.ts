@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, linkedSignal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
@@ -20,28 +20,25 @@ import { BankAccountService } from '../service/bank-account.service';
   imports: [RouterLink, FontAwesomeModule, AlertError, Alert, SortDirective, SortByDirective, TranslateDirective],
 })
 export class BankAccount {
-  readonly bankAccounts = signal<IBankAccount[]>([]);
+  readonly bankAccounts = linkedSignal(() => this.fillComponentAttributesFromResponseBody([...this.bankAccountService.bankAccounts()]));
 
   sortState = sortStateSignal({});
 
   readonly router = inject(Router);
-  protected readonly bankAccountService = inject(BankAccountService);
+  private readonly bankAccountService = inject(BankAccountService);
   // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly isLoading = this.bankAccountService.bankAccountsResource.isLoading;
-  protected readonly activatedRoute = inject(ActivatedRoute);
-  protected readonly activatedRouteState = toSignal(
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly activatedRouteState = toSignal(
     combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data]).pipe(
       map(([queryParamMap, data]) => ({ queryParamMap, data })),
     ),
     { initialValue: { queryParamMap: this.activatedRoute.snapshot.queryParamMap, data: this.activatedRoute.snapshot.data } },
   );
-  protected readonly sortService = inject(SortService);
-  protected modalService = inject(NgbModal);
+  private readonly sortService = inject(SortService);
+  private readonly modalService = inject(NgbModal);
 
   constructor() {
-    effect(() => {
-      this.bankAccounts.set(this.fillComponentAttributesFromResponseBody([...this.bankAccountService.bankAccounts()]));
-    });
     effect(() => {
       const activatedRouteState = this.activatedRouteState();
       untracked(() => {
@@ -71,23 +68,24 @@ export class BankAccount {
   }
 
   navigateToWithComponentValues(event: SortState): void {
+    // A new sort shows its first page.
     this.handleNavigation(event);
   }
 
-  protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
+  private fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
   }
 
-  protected refineData(data: IBankAccount[]): IBankAccount[] {
+  private refineData(data: IBankAccount[]): IBankAccount[] {
     const { predicate, order } = this.sortState();
     return predicate && order ? data.sort(this.sortService.startSort({ predicate, order })) : data;
   }
 
-  protected fillComponentAttributesFromResponseBody(data: IBankAccount[]): IBankAccount[] {
+  private fillComponentAttributesFromResponseBody(data: IBankAccount[]): IBankAccount[] {
     return this.refineData(data);
   }
 
-  protected queryBackend(): void {
+  private queryBackend(): void {
     const queryObject: any = {
       eagerload: true,
       sort: this.sortService.buildSortParam(this.sortState()),
@@ -95,12 +93,12 @@ export class BankAccount {
     this.bankAccountService.bankAccountsParams.set(queryObject);
   }
 
-  protected handleNavigation(sortState: SortState): void {
+  private handleNavigation(sortState: SortState): void {
     const queryParamsObj = {
       sort: this.sortService.buildSortParam(sortState),
     };
 
-    this.router.navigate(['./'], {
+    void this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
     });

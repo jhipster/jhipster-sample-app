@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { MissingTranslationHandler, TranslateService, provideTranslateService } from '@ngx-translate/core';
 
-import { missingTranslationHandler } from '../../config/translation.config';
+import { missingTranslationHandler } from 'app/config';
 
 import { AlertModel, AlertService } from './alert.service';
 
@@ -29,6 +29,10 @@ describe('Alert Service Test', () => {
     translateService.setFallbackLang('en');
     vi.useFakeTimers();
     extAlerts = signal([]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('should produce a proper alert object and fetch it', () => {

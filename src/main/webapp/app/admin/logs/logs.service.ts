@@ -1,21 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
-
-import { Level, LoggersResponse } from './log.model';
+import { loggersEndpoint, toLevelChange, toLogs } from 'app/shared/jhipster/logs';
+import { Level, Log } from 'app/shared/jhipster/logs.model';
 
 @Service()
 export class LogsService {
   private readonly http = inject(HttpClient);
 
-  changeLevel(name: string, configuredLevel: Level): Observable<{}> {
-    return this.http.post(`${serverApiUrl}management/loggers/${name}`, { configuredLevel });
+  changeLevel(name: string, level: Level): Observable<{}> {
+    const { url, body } = toLevelChange(name, level);
+    return this.http.post(`${serverApiUrl}${url}`, body);
   }
 
-  findAll(): Observable<LoggersResponse> {
-    return this.http.get<LoggersResponse>(`${serverApiUrl}management/loggers`);
+  findAll(): Observable<Log[]> {
+    return this.http.get(`${serverApiUrl}${loggersEndpoint}`).pipe(map(toLogs));
   }
 }

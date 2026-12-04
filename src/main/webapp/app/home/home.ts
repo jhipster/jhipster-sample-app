@@ -7,7 +7,6 @@ import { TranslateDirective } from 'app/shared/language';
 @Component({
   selector: 'jhi-home',
   templateUrl: './home.html',
-  styleUrl: './home.scss',
   imports: [TranslateDirective, RouterLink],
 })
 export default class Home {
@@ -16,6 +15,6 @@ export default class Home {
   private readonly router = inject(Router);
 
   login(): void {
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 }

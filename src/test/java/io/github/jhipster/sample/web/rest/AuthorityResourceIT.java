@@ -123,6 +123,52 @@ class AuthorityResourceIT {
 
     @Test
     @Transactional
+    void createAuthorityWithoutId() throws Exception {
+        // The id of the entity is given by the request, so an entity without it cannot be created: the id is either
+        // validated as required or checked by the resource
+        authority.setName(null);
+
+        long databaseSizeBeforeCreate = getRepositoryCount();
+
+        restAuthorityMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(authority)))
+            .andExpect(status().isBadRequest());
+
+        assertSameRepositoryCount(databaseSizeBeforeCreate);
+    }
+
+    @Test
+    @Transactional
+    void createAuthorityWithIdNotPathSegment() throws Exception {
+        // The id cannot be a segment of the url of the entity, so the entity cannot be created
+        authority.setName("a/b");
+
+        long databaseSizeBeforeCreate = getRepositoryCount();
+
+        restAuthorityMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(authority)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.message").value("error.idinvalid"));
+
+        assertSameRepositoryCount(databaseSizeBeforeCreate);
+    }
+
+    @Test
+    @Transactional
+    void createAuthorityWithIdEncodedInLocation() throws Exception {
+        // The location of the new entity encodes its id as a segment of the url
+        authority.setName("a b");
+
+        restAuthorityMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(authority)))
+            .andExpect(status().isCreated())
+            .andExpect(header().string("Location", "/api/authorities/a%20b"));
+
+        insertedAuthority = authorityRepository.findById("a b").orElseThrow();
+    }
+
+    @Test
+    @Transactional
     void getAllAuthorities() throws Exception {
         // Initialize the database
         authority.setName(UUID.randomUUID().toString());

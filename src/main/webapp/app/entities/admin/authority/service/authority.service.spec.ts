@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { IAuthority } from '../authority.model';
 import { sampleWithFullData, sampleWithNewData, sampleWithPartialData, sampleWithRequiredData } from '../authority.test-samples';
 
-import { AuthorityService } from './authority.service';
+import { AuthoritiesService, AuthorityService } from './authority.service';
 
 const requireRestSample: IAuthority = {
   ...sampleWithRequiredData,
@@ -30,7 +30,7 @@ describe('Authority Service', () => {
       const returnedFromService = { ...requireRestSample };
       const expected = { ...sampleWithRequiredData };
 
-      service.find('ABC').subscribe(resp => (expectedResult = resp));
+      service.find('572a7ecc-bf76-43f4-8026-46b42fba586d').subscribe(resp => (expectedResult = resp));
 
       const req = httpMock.expectOne({ method: 'GET' });
       req.flush(returnedFromService);
@@ -62,7 +62,7 @@ describe('Authority Service', () => {
     });
 
     it('should delete a Authority', () => {
-      service.delete('ABC').subscribe();
+      service.delete('572a7ecc-bf76-43f4-8026-46b42fba586d').subscribe();
 
       const requests = httpMock.match({ method: 'DELETE' });
       expect(requests).toHaveLength(1);
@@ -163,6 +163,21 @@ describe('Authority Service', () => {
 
         expect(compareResult1).toEqual(true);
         expect(compareResult2).toEqual(true);
+      });
+    });
+  });
+
+  describe('AuthoritiesService', () => {
+    it('should list the authorities of the params', async () => {
+      const authoritiesService = TestBed.inject(AuthoritiesService);
+      authoritiesService.authoritiesParams.set({ page: 0 });
+      TestBed.tick();
+
+      httpMock.expectOne({ method: 'GET' }).flush([requireRestSample]);
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(authoritiesService.authorities()).toMatchObject([sampleWithRequiredData]);
       });
     });
   });

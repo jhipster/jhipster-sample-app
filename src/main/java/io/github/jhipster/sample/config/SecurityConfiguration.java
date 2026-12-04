@@ -13,10 +13,14 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidationException;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
@@ -87,9 +91,35 @@ public class SecurityConfiguration {
                     .accessDeniedHandler(new BearerTokenAccessDeniedHandler())
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(withDefaults()));
+        http.oauth2ResourceServer(oauth2 -> oauth2.authenticationEntryPoint(bearerTokenAuthenticationEntryPoint()));
         if (env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT))) {
             http.authorizeHttpRequests(authz -> authz.requestMatchers("/h2-console/**").permitAll());
         }
+        // The access tokens are not bound to a client certificate
+        http.oauth2ResourceServer(oauth2 ->
+            oauth2.protectedResourceMetadata(metadata ->
+                metadata.protectedResourceMetadataCustomizer(builder -> builder.tlsClientCertificateBoundAccessTokens(false))
+            )
+        );
         return http.build();
+    }
+
+    /**
+     * Answers an invalid bearer token with a description that does not depend on the library that decodes the token.
+     */
+    private AuthenticationEntryPoint bearerTokenAuthenticationEntryPoint() {
+        BearerTokenAuthenticationEntryPoint entryPoint = new BearerTokenAuthenticationEntryPoint();
+        return (request, response, exception) -> entryPoint.commence(request, response, describeInvalidBearerToken(exception));
+    }
+
+    private AuthenticationException describeInvalidBearerToken(AuthenticationException exception) {
+        if (!(exception instanceof InvalidBearerTokenException)) return exception;
+        boolean expired =
+            exception.getCause() instanceof JwtValidationException validation &&
+            validation
+                .getErrors()
+                .stream()
+                .anyMatch(error -> error.getDescription() != null && error.getDescription().startsWith("Jwt expired"));
+        return new InvalidBearerTokenException(expired ? "The access token expired" : "The access token is invalid", exception.getCause());
     }
 }

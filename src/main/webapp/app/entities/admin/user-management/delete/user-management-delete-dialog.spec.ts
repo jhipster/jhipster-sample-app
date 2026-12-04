@@ -31,10 +31,10 @@ describe('UserManagement Management Delete Component', () => {
       vi.spyOn(mockActiveModal, 'close');
 
       // WHEN
-      comp.confirmDelete('ABC');
+      comp.confirmDelete('Ozella.Kertzmann');
 
       // THEN
-      expect(service.delete).toHaveBeenCalledWith('ABC');
+      expect(service.delete).toHaveBeenCalledWith('Ozella.Kertzmann');
       expect(mockActiveModal.close).toHaveBeenCalledWith('deleted');
     });
   });

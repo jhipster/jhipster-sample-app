@@ -24,6 +24,7 @@ export const passwordItemSelector = '[data-cy="passwordItem"]';
 export const loginItemSelector = '[data-cy="login"]';
 export const logoutItemSelector = '[data-cy="logout"]';
 export const entityItemSelector = '[data-cy="entity"]';
+export const languageMenuSelector = '[data-cy="languageMenu"]';
 
 // Login
 export const titleLoginSelector = '[data-cy="loginTitle"]';
@@ -68,13 +69,12 @@ export const configurationPageHeadingSelector = '[data-cy="configurationPageHead
 // End Specific Selector Attributes for Cypress
 // ***********************************************
 
-export const classInvalid = 'ng-invalid';
+export const classInvalid = 'is-invalid';
 
-export const classValid = 'ng-valid';
+export const classValid = 'is-valid';
 
 Cypress.Commands.add('authenticatedRequest', data => {
-  const jwtToken = sessionStorage.getItem(Cypress.expose('jwtStorageName'));
-  const bearerToken = jwtToken && JSON.parse(jwtToken);
+  const bearerToken = sessionStorage.getItem(Cypress.expose('jwtStorageName'));
   if (bearerToken) {
     return cy.request({
       ...data,
@@ -100,7 +100,7 @@ Cypress.Commands.add('login', (username: string, password: string) => {
         body: { username, password },
         url: Cypress.expose('authenticationUrl'),
       }).then(({ body: { id_token } }) => {
-        sessionStorage.setItem(Cypress.expose('jwtStorageName'), JSON.stringify(id_token));
+        sessionStorage.setItem(Cypress.expose('jwtStorageName'), id_token);
       });
     },
     {

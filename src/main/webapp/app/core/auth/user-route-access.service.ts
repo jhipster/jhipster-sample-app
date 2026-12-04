@@ -22,13 +22,11 @@ export const userRouteAccessService: CanActivateFn = (next: ActivatedRouteSnapsh
         if (isDevMode()) {
           console.error('User does not have any of the required authorities:', authorities);
         }
-        router.navigate(['accessdenied']);
-        return false;
+        return router.parseUrl('/accessdenied');
       }
 
       stateStorageService.storeUrl(state.url);
-      router.navigate(['/login']);
-      return false;
+      return router.parseUrl('/login');
     }),
   );
 };

@@ -33,18 +33,6 @@ export default (on: Cypress.PluginEvents, config: Cypress.PluginConfigOptions) =
     return launchOptions;
   });
 
-  // Allows logging with cy.task('log', 'message') or cy.task('table', object)
-  on('task', {
-    log(message) {
-      console.log(message);
-      return null;
-    },
-    table(message) {
-      console.table(message);
-      return null;
-    },
-  });
-
   on('task', {
     // cypress-audit's built-in lighthouse task connects to Cypress's Chrome tab, which crashes Chrome 147+.
     // We use a dedicated Chrome instance via chrome-launcher instead.

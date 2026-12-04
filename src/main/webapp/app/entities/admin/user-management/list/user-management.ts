@@ -1,5 +1,5 @@
 import { HttpHeaders } from '@angular/common/http';
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
@@ -12,6 +12,7 @@ import { DEFAULT_SORT_DATA, ITEMS_PER_PAGE, ITEM_DELETED_EVENT, PAGE_HEADER, SOR
 import { AccountService } from 'app/core/auth';
 import { Alert, AlertError } from 'app/shared/alert';
 import { FormatMediumDatetimePipe } from 'app/shared/date';
+import { parsePageParam } from 'app/shared/jhipster/pagination';
 import { TranslateDirective } from 'app/shared/language';
 import { ItemCount } from 'app/shared/pagination';
 import { SortByDirective, SortDirective, SortService, type SortState, sortStateSignal } from 'app/shared/sort';
@@ -36,7 +37,11 @@ import { IUserManagement } from '../user-management.model';
   ],
 })
 export class UserManagement {
-  readonly userManagements = signal<IUserManagement[]>([]);
+  private static readonly NOT_SORTABLE_FIELDS_AFTER_SEARCH = ['login', 'firstName', 'lastName', 'email', 'langKey', 'lastModifiedBy'];
+
+  readonly userManagements = linkedSignal(() =>
+    this.fillComponentAttributesFromResponseBody([...this.userManagementService.userManagements()]),
+  );
 
   sortState = sortStateSignal({});
 
@@ -46,18 +51,18 @@ export class UserManagement {
 
   readonly router = inject(Router);
   readonly currentAccount = inject(AccountService).account;
-  protected readonly userManagementService = inject(UserManagementService);
+  private readonly userManagementService = inject(UserManagementService);
   // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly isLoading = this.userManagementService.userManagementsResource.isLoading;
-  protected readonly activatedRoute = inject(ActivatedRoute);
-  protected readonly activatedRouteState = toSignal(
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly activatedRouteState = toSignal(
     combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data]).pipe(
       map(([queryParamMap, data]) => ({ queryParamMap, data })),
     ),
     { initialValue: { queryParamMap: this.activatedRoute.snapshot.queryParamMap, data: this.activatedRoute.snapshot.data } },
   );
-  protected readonly sortService = inject(SortService);
-  protected modalService = inject(NgbModal);
+  private readonly sortService = inject(SortService);
+  private readonly modalService = inject(NgbModal);
 
   constructor() {
     effect(() => {
@@ -65,9 +70,6 @@ export class UserManagement {
       if (headers) {
         this.fillComponentAttributesFromResponseHeader(headers);
       }
-    });
-    effect(() => {
-      this.userManagements.set(this.fillComponentAttributesFromResponseBody([...this.userManagementService.userManagements()]));
     });
     effect(() => {
       const activatedRouteState = this.activatedRouteState();
@@ -102,28 +104,28 @@ export class UserManagement {
   }
 
   navigateToWithComponentValues(event: SortState): void {
-    this.handleNavigation(this.page(), event);
+    // A new sort shows its first page.
+    this.handleNavigation(1, event);
   }
 
   navigateToPage(page: number): void {
     this.handleNavigation(page, this.sortState());
   }
 
-  protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
-    const page = params.get(PAGE_HEADER);
-    this.page.set(+(page ?? 1));
+  private fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
+    this.page.set(parsePageParam(params.get(PAGE_HEADER)));
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
   }
 
-  protected fillComponentAttributesFromResponseBody(data: IUserManagement[]): IUserManagement[] {
+  private fillComponentAttributesFromResponseBody(data: IUserManagement[]): IUserManagement[] {
     return data;
   }
 
-  protected fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
+  private fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
     this.totalItems.set(Number(headers.get(TOTAL_COUNT_RESPONSE_HEADER)));
   }
 
-  protected queryBackend(): void {
+  private queryBackend(): void {
     const pageToLoad: number = this.page();
     const queryObject = {
       page: pageToLoad - 1,
@@ -133,14 +135,14 @@ export class UserManagement {
     this.userManagementService.userManagementsParams.set(queryObject);
   }
 
-  protected handleNavigation(page: number, sortState: SortState): void {
+  private handleNavigation(page: number, sortState: SortState): void {
     const queryParamsObj = {
       page,
       size: this.itemsPerPage(),
       sort: this.sortService.buildSortParam(sortState),
     };
 
-    this.router.navigate(['./'], {
+    void this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
     });

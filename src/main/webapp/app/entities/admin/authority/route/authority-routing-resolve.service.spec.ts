@@ -37,7 +37,7 @@ describe('Authority routing resolve service', () => {
     it('should return IAuthority returned by find', async () => {
       // GIVEN
       service.find = vi.fn(name => of({ name }));
-      mockActivatedRouteSnapshot.params = { name: 'ABC' };
+      mockActivatedRouteSnapshot.params = { name: '572a7ecc-bf76-43f4-8026-46b42fba586d' };
 
       // WHEN
       await new Promise<void>(resolve => {
@@ -45,8 +45,8 @@ describe('Authority routing resolve service', () => {
           authorityResolve(mockActivatedRouteSnapshot).subscribe({
             next(result) {
               // THEN
-              expect(service.find).toHaveBeenCalledWith('ABC');
-              expect(result).toEqual({ name: 'ABC' });
+              expect(service.find).toHaveBeenCalledWith('572a7ecc-bf76-43f4-8026-46b42fba586d');
+              expect(result).toEqual({ name: '572a7ecc-bf76-43f4-8026-46b42fba586d' });
               resolve();
             },
           });
@@ -77,13 +77,13 @@ describe('Authority routing resolve service', () => {
     it('should route to 404 page if data not found in server', async () => {
       // GIVEN
       vi.spyOn(service, 'find').mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404, statusText: 'Not Found' })));
-      mockActivatedRouteSnapshot.params = { name: 'ABC' };
+      mockActivatedRouteSnapshot.params = { name: '572a7ecc-bf76-43f4-8026-46b42fba586d' };
 
       // WHEN
       await TestBed.runInInjectionContext(async () => {
         await expect(lastValueFrom(authorityResolve(mockActivatedRouteSnapshot))).rejects.toThrow('no elements in sequence');
         // THEN
-        expect(service.find).toHaveBeenCalledWith('ABC');
+        expect(service.find).toHaveBeenCalledWith('572a7ecc-bf76-43f4-8026-46b42fba586d');
         expect(mockRouter.navigate).toHaveBeenCalledWith(['404']);
       });
     });
@@ -93,13 +93,13 @@ describe('Authority routing resolve service', () => {
       vi.spyOn(service, 'find').mockReturnValue(
         throwError(() => new HttpErrorResponse({ status: 500, statusText: 'Internal Server Error' })),
       );
-      mockActivatedRouteSnapshot.params = { name: 'ABC' };
+      mockActivatedRouteSnapshot.params = { name: '572a7ecc-bf76-43f4-8026-46b42fba586d' };
 
       // WHEN
       await TestBed.runInInjectionContext(async () => {
         await expect(lastValueFrom(authorityResolve(mockActivatedRouteSnapshot))).rejects.toThrow('no elements in sequence');
         // THEN
-        expect(service.find).toHaveBeenCalledWith('ABC');
+        expect(service.find).toHaveBeenCalledWith('572a7ecc-bf76-43f4-8026-46b42fba586d');
         expect(mockRouter.navigate).toHaveBeenCalledWith(['error']);
       });
     });

@@ -1,40 +1,41 @@
-import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormField, FormRoot, TreeValidationResult } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
-import { Observable, finalize, map } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
-import { IOperation } from 'app/entities/operation/operation.model';
-import { OperationService } from 'app/entities/operation/service/operation.service';
 import { AlertError } from 'app/shared/alert';
+import { ServerError, toSubmissionResult } from 'app/shared/form';
 import { TranslateDirective } from 'app/shared/language';
 import { ILabel } from '../label.model';
 import { LabelService } from '../service/label.service';
 
-import { LabelFormGroup, LabelFormService } from './label-form.service';
+import { LabelFormService } from './label-form.service';
 
 @Component({
   selector: 'jhi-label-update',
   templateUrl: './label-update.html',
-  imports: [TranslateDirective, FontAwesomeModule, AlertError, ReactiveFormsModule],
+  imports: [TranslateDirective, FontAwesomeModule, AlertError, FormField, FormRoot, ServerError],
 })
 export class LabelUpdate implements OnInit {
-  readonly isSaving = signal(false);
   label: ILabel | null = null;
 
-  operationsSharedCollection = signal<IOperation[]>([]);
-
-  protected labelService = inject(LabelService);
-  protected labelFormService = inject(LabelFormService);
-  protected operationService = inject(OperationService);
-  protected activatedRoute = inject(ActivatedRoute);
+  private readonly labelService = inject(LabelService);
+  private readonly labelFormService = inject(LabelFormService);
+  private readonly activatedRoute = inject(ActivatedRoute);
 
   // eslint-disable-next-line @typescript-eslint/member-ordering
-  editForm: LabelFormGroup = this.labelFormService.createLabelFormGroup();
+  readonly labelModel = signal(this.labelFormService.createLabelFormModel());
+  // The properties showing the error of the server, which marks them invalid and leaves them out of the alert.
+  // eslint-disable-next-line @typescript-eslint/member-ordering
+  readonly serverErrorFields = ['label'] as const;
 
-  compareOperation = (o1: IOperation | null, o2: IOperation | null): boolean => this.operationService.compareOperation(o1, o2);
+  // A submit marks the fields as touched and sends nothing while the form is invalid.
+  // eslint-disable-next-line @typescript-eslint/member-ordering
+  readonly editForm = this.labelFormService.createLabelForm(this.labelModel, {
+    submission: { action: () => this.save() },
+  });
 
   ngOnInit(): void {
     this.activatedRoute.data.subscribe(({ label }) => {
@@ -42,8 +43,6 @@ export class LabelUpdate implements OnInit {
       if (label) {
         this.updateForm(label);
       }
-
-      this.loadRelationshipsOptions();
     });
   }
 
@@ -51,53 +50,32 @@ export class LabelUpdate implements OnInit {
     globalThis.history.back();
   }
 
-  save(): void {
-    this.isSaving.set(true);
-    const label = this.labelFormService.getLabel(this.editForm);
+  save(): Promise<TreeValidationResult> {
+    const label = this.labelFormService.getLabel(this.labelModel());
     if (label.id === null) {
-      this.subscribeToSaveResponse(this.labelService.create(label));
-    } else {
-      this.subscribeToSaveResponse(this.labelService.update(label));
+      return this.subscribeToSaveResponse(this.labelService.create(label));
     }
+    return this.subscribeToSaveResponse(this.labelService.update(label));
   }
 
-  protected subscribeToSaveResponse(result: Observable<ILabel | null>): void {
-    result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: () => this.onSaveSuccess(),
-      error: () => this.onSaveError(),
-    });
-  }
-
-  protected onSaveSuccess(): void {
-    this.previousState();
-  }
-
-  protected onSaveError(): void {
-    // Api for inheritance.
-  }
-
-  protected onSaveFinalize(): void {
-    this.isSaving.set(false);
-  }
-
-  protected updateForm(label: ILabel): void {
-    this.label = label;
-    this.labelFormService.resetForm(this.editForm, label);
-
-    this.operationsSharedCollection.update(operations =>
-      this.operationService.addOperationToCollectionIfMissing<IOperation>(operations, ...(label.operations ?? [])),
+  private subscribeToSaveResponse(result: Observable<ILabel | null>): Promise<TreeValidationResult> {
+    return toSubmissionResult(
+      this.editForm,
+      this.serverErrorFields,
+      result.pipe(tap({ next: () => this.onSaveSuccess(), error: () => this.onSaveError() })),
     );
   }
 
-  protected loadRelationshipsOptions(): void {
-    this.operationService
-      .query()
-      .pipe(map((res: HttpResponse<IOperation[]>) => res.body ?? []))
-      .pipe(
-        map((operations: IOperation[]) =>
-          this.operationService.addOperationToCollectionIfMissing<IOperation>(operations, ...(this.label?.operations ?? [])),
-        ),
-      )
-      .subscribe((operations: IOperation[]) => this.operationsSharedCollection.set(operations));
+  private onSaveSuccess(): void {
+    this.previousState();
+  }
+
+  private onSaveError(): void {
+    // API for inheritance.
+  }
+
+  private updateForm(label: ILabel): void {
+    this.label = label;
+    this.labelModel.set(this.labelFormService.createLabelFormModel(label));
   }
 }

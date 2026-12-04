@@ -45,6 +45,7 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @NotNull
     @Size(min = 60, max = 60)
     @Column(name = "password_hash", length = 60, nullable = false)
+    @NotSortable
     private String password;
 
     @Size(max = 50)
@@ -56,8 +57,8 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     private String lastName;
 
     @Email
-    @Size(min = 5, max = 254)
-    @Column(name = "email", length = 254, unique = true)
+    @Size(min = 5, max = 191)
+    @Column(name = "email", length = 191, unique = true)
     private String email;
 
     @NotNull
@@ -70,19 +71,23 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
 
     @Size(max = 256)
     @Column(name = "image_url", length = 256)
+    @NotSortable
     private String imageUrl;
 
     @Size(max = 20)
     @Column(name = "activation_key", length = 20)
     @JsonIgnore
+    @NotSortable
     private String activationKey;
 
     @Size(max = 20)
     @Column(name = "reset_key", length = 20)
     @JsonIgnore
+    @NotSortable
     private String resetKey;
 
     @Column(name = "reset_date")
+    @NotSortable
     private Instant resetDate = null;
 
     @JsonIgnore

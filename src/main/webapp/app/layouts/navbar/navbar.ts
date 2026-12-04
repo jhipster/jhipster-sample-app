@@ -74,12 +74,12 @@ export default class Navbar implements OnInit {
   }
 
   login(): void {
-    this.router.navigate(['/login']);
+    void this.router.navigate(['/login']);
   }
 
   logout(): void {
     this.collapseNavbar();
     this.loginService.logout();
-    this.router.navigate(['']);
+    void this.router.navigate(['']);
   }
 }

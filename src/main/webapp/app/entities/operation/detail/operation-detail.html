@@ -29,9 +29,9 @@
           </dd>
           <dt><span jhiTranslate="jhipsterSampleApplicationApp.operation.bankAccount">Bank Account</span></dt>
           <dd>
-            @if (operation()!.bankAccount) {
+            @if (operationRef.bankAccount) {
               <div>
-                <a [routerLink]="['/bank-account', operation()!.bankAccount?.id, 'view']">{{ operationRef.bankAccount?.name }}</a>
+                <a [routerLink]="['/bank-account', operationRef.bankAccount.id, 'view']">{{ operationRef.bankAccount.name }}</a>
               </div>
             }
           </dd>
@@ -39,8 +39,7 @@
           <dd>
             @for (label of operationRef.labels; track $index; let last = $last) {
               <span>
-                <a [routerLink]="['/label', label.id, 'view']">{{ label?.label }}</a
-                >{{ last ? '' : ', ' }}
+                <a [routerLink]="['/label', label.id, 'view']">{{ label.label }}</a>{{ last ? '' : ', ' }}
               </span>
             }
           </dd>
@@ -51,7 +50,11 @@
         </button>
 
         <button type="button" [routerLink]="['/operation', operationRef.id, 'edit']" class="btn btn-primary">
-          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+          <fa-icon icon="pencil" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+
+        <button type="button" (click)="delete(operationRef)" class="btn btn-danger" data-cy="entityDeleteButton">
+          <fa-icon icon="trash" />&nbsp;<span jhiTranslate="entity.action.delete">Delete</span>
         </button>
       </div>
     }

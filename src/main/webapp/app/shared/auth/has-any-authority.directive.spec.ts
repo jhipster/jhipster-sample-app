@@ -39,26 +39,26 @@ describe('HasAnyAuthorityDirective tests', () => {
   });
 
   describe('set jhiHasAnyAuthority', () => {
-    it('should show restricted content to user if user has required role', () => {
+    it('should show restricted content to user if user has required role', async () => {
       // GIVEN
       const fixture = TestBed.createComponent(TestHasAnyAuthorityDirective);
       const comp = fixture.componentInstance;
 
       // WHEN
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       // THEN
       expect(comp.content()).toBeDefined();
     });
 
-    it('should not show restricted content to user if user has not required role', () => {
+    it('should not show restricted content to user if user has not required role', async () => {
       // GIVEN
       currentAccount.set(null);
       const fixture = TestBed.createComponent(TestHasAnyAuthorityDirective);
       const comp = fixture.componentInstance;
 
       // WHEN
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       // THEN
       expect(comp.content()).toBeUndefined();
@@ -66,13 +66,13 @@ describe('HasAnyAuthorityDirective tests', () => {
   });
 
   describe('change authorities', () => {
-    it('should show or not show restricted content correctly if user authorities are changing', () => {
+    it('should show or not show restricted content correctly if user authorities are changing', async () => {
       // GIVEN
       const fixture = TestBed.createComponent(TestHasAnyAuthorityDirective);
       const comp = fixture.componentInstance;
 
       // WHEN
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       // THEN
       expect(comp.content()).toBeDefined();
@@ -81,14 +81,14 @@ describe('HasAnyAuthorityDirective tests', () => {
       currentAccount.set(null);
 
       // WHEN
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       // THEN
       expect(comp.content()).toBeUndefined();
 
       // WHEN
       currentAccount.set({ activated: true, authorities: ['foo'] } as any);
-      fixture.detectChanges();
+      await fixture.whenStable();
 
       // THEN
       expect(comp.content()).toBeDefined();

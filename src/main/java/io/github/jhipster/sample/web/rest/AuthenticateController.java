@@ -1,11 +1,13 @@
 package io.github.jhipster.sample.web.rest;
 
 import static io.github.jhipster.sample.security.SecurityUtils.AUTHORITIES_CLAIM;
+import static io.github.jhipster.sample.security.SecurityUtils.CREDENTIALS_CLAIM;
 import static io.github.jhipster.sample.security.SecurityUtils.JWT_ALGORITHM;
 import static io.github.jhipster.sample.security.SecurityUtils.USER_ID_CLAIM;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.github.jhipster.sample.security.DomainUserDetailsService.UserWithId;
+import io.github.jhipster.sample.security.SecurityUtils;
 import io.github.jhipster.sample.web.rest.vm.LoginVM;
 import jakarta.validation.Valid;
 import java.security.Principal;
@@ -21,7 +23,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -78,7 +79,7 @@ public class AuthenticateController {
     }
 
     public String createToken(Authentication authentication, boolean rememberMe) {
-        String authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.joining(" "));
+        String authorities = SecurityUtils.getUserAuthorities(authentication).collect(Collectors.joining(" "));
 
         var now = Instant.now();
         Instant validity;
@@ -96,6 +97,7 @@ public class AuthenticateController {
             .claim(AUTHORITIES_CLAIM, authorities);
         if (authentication.getPrincipal() instanceof UserWithId user) {
             builder.claim(USER_ID_CLAIM, user.getId());
+            builder.claim(CREDENTIALS_CLAIM, user.getCredentialsStamp());
         }
 
         JwsHeader jwsHeader = JwsHeader.with(JWT_ALGORITHM).build();

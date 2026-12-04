@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed, inject } from '@angular/core/testing';
+import { submit } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 
 import { provideTranslateService } from '@ngx-translate/core';
@@ -47,41 +48,50 @@ describe('PasswordResetFinish', () => {
     expect(node.focus).toHaveBeenCalled();
   });
 
-  it('should ensure the two passwords entered match', () => {
-    comp.passwordForm.patchValue({
-      newPassword: 'password',
-      confirmPassword: 'non-matching',
-    });
+  it('should ensure the two passwords entered match', async () => {
+    comp.passwordModel.update(model => ({
+      ...model,
+      ...{
+        newPassword: 'password',
+        confirmPassword: 'non-matching',
+      },
+    }));
 
-    comp.finishReset();
+    await submit(comp.passwordForm);
 
     expect(comp.doNotMatch()).toBe(true);
   });
 
   it('should update success to true after resetting password', inject(
     [PasswordResetFinishService],
-    (service: PasswordResetFinishService) => {
+    async (service: PasswordResetFinishService) => {
       vi.spyOn(service, 'save').mockReturnValue(of({}));
-      comp.passwordForm.patchValue({
-        newPassword: 'password',
-        confirmPassword: 'password',
-      });
+      comp.passwordModel.update(model => ({
+        ...model,
+        ...{
+          newPassword: 'password',
+          confirmPassword: 'password',
+        },
+      }));
 
-      comp.finishReset();
+      await submit(comp.passwordForm);
 
       expect(service.save).toHaveBeenCalledWith('XYZPDQ', 'password');
       expect(comp.success()).toBe(true);
     },
   ));
 
-  it('should notify of generic error', inject([PasswordResetFinishService], (service: PasswordResetFinishService) => {
-    vi.spyOn(service, 'save').mockReturnValue(throwError(Error));
-    comp.passwordForm.patchValue({
-      newPassword: 'password',
-      confirmPassword: 'password',
-    });
+  it('should notify of generic error', inject([PasswordResetFinishService], async (service: PasswordResetFinishService) => {
+    vi.spyOn(service, 'save').mockReturnValue(throwError(() => new Error()));
+    comp.passwordModel.update(model => ({
+      ...model,
+      ...{
+        newPassword: 'password',
+        confirmPassword: 'password',
+      },
+    }));
 
-    comp.finishReset();
+    await submit(comp.passwordForm);
 
     expect(service.save).toHaveBeenCalledWith('XYZPDQ', 'password');
     expect(comp.success()).toBe(false);

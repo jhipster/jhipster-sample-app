@@ -22,6 +22,9 @@
         <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
           <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
         </button>
+        <button type="button" (click)="delete(authorityRef)" class="btn btn-danger" data-cy="entityDeleteButton">
+          <fa-icon icon="trash" />&nbsp;<span jhiTranslate="entity.action.delete">Delete</span>
+        </button>
       </div>
     }
   </div>

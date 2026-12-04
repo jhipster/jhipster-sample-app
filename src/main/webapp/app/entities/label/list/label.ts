@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, linkedSignal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
@@ -20,28 +20,25 @@ import { LabelService } from '../service/label.service';
   imports: [RouterLink, FontAwesomeModule, AlertError, Alert, SortDirective, SortByDirective, TranslateDirective],
 })
 export class Label {
-  readonly labels = signal<ILabel[]>([]);
+  readonly labels = linkedSignal(() => this.fillComponentAttributesFromResponseBody([...this.labelService.labels()]));
 
   sortState = sortStateSignal({});
 
   readonly router = inject(Router);
-  protected readonly labelService = inject(LabelService);
+  private readonly labelService = inject(LabelService);
   // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly isLoading = this.labelService.labelsResource.isLoading;
-  protected readonly activatedRoute = inject(ActivatedRoute);
-  protected readonly activatedRouteState = toSignal(
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly activatedRouteState = toSignal(
     combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data]).pipe(
       map(([queryParamMap, data]) => ({ queryParamMap, data })),
     ),
     { initialValue: { queryParamMap: this.activatedRoute.snapshot.queryParamMap, data: this.activatedRoute.snapshot.data } },
   );
-  protected readonly sortService = inject(SortService);
-  protected modalService = inject(NgbModal);
+  private readonly sortService = inject(SortService);
+  private readonly modalService = inject(NgbModal);
 
   constructor() {
-    effect(() => {
-      this.labels.set(this.fillComponentAttributesFromResponseBody([...this.labelService.labels()]));
-    });
     effect(() => {
       const activatedRouteState = this.activatedRouteState();
       untracked(() => {
@@ -71,35 +68,36 @@ export class Label {
   }
 
   navigateToWithComponentValues(event: SortState): void {
+    // A new sort shows its first page.
     this.handleNavigation(event);
   }
 
-  protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
+  private fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
   }
 
-  protected refineData(data: ILabel[]): ILabel[] {
+  private refineData(data: ILabel[]): ILabel[] {
     const { predicate, order } = this.sortState();
     return predicate && order ? data.sort(this.sortService.startSort({ predicate, order })) : data;
   }
 
-  protected fillComponentAttributesFromResponseBody(data: ILabel[]): ILabel[] {
+  private fillComponentAttributesFromResponseBody(data: ILabel[]): ILabel[] {
     return this.refineData(data);
   }
 
-  protected queryBackend(): void {
+  private queryBackend(): void {
     const queryObject: any = {
       sort: this.sortService.buildSortParam(this.sortState()),
     };
     this.labelService.labelsParams.set(queryObject);
   }
 
-  protected handleNavigation(sortState: SortState): void {
+  private handleNavigation(sortState: SortState): void {
     const queryParamsObj = {
       sort: this.sortService.buildSortParam(sortState),
     };
 
-    this.router.navigate(['./'], {
+    void this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
     });

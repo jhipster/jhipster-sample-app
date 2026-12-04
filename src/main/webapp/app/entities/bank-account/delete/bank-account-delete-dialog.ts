@@ -17,8 +17,8 @@ import { BankAccountService } from '../service/bank-account.service';
 export class BankAccountDeleteDialog {
   bankAccount?: IBankAccount;
 
-  protected readonly bankAccountService = inject(BankAccountService);
-  protected readonly activeModal = inject(NgbActiveModal);
+  private readonly bankAccountService = inject(BankAccountService);
+  private readonly activeModal = inject(NgbActiveModal);
 
   cancel(): void {
     this.activeModal.dismiss();

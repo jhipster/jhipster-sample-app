@@ -1,16 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { IUserManagement } from '../user-management.model';
 import { sampleWithFullData, sampleWithNewData, sampleWithPartialData, sampleWithRequiredData } from '../user-management.test-samples';
 
-import { RestUserManagement, UserManagementService } from './user-management.service';
+import { UserManagementService, UserManagementsService } from './user-management.service';
 
-const requireRestSample: RestUserManagement = {
+const requireRestSample: IUserManagement = {
   ...sampleWithRequiredData,
-  createdDate: sampleWithRequiredData.createdDate?.toJSON(),
-  lastModifiedDate: sampleWithRequiredData.lastModifiedDate?.toJSON(),
 };
 
 describe('UserManagement Service', () => {
@@ -32,7 +30,7 @@ describe('UserManagement Service', () => {
       const returnedFromService = { ...requireRestSample };
       const expected = { ...sampleWithRequiredData };
 
-      service.find('ABC').subscribe(resp => (expectedResult = resp));
+      service.find('Ozella.Kertzmann').subscribe(resp => (expectedResult = resp));
 
       const req = httpMock.expectOne({ method: 'GET' });
       req.flush(returnedFromService);
@@ -63,18 +61,6 @@ describe('UserManagement Service', () => {
       expect(expectedResult).toMatchObject(expected);
     });
 
-    it('should partial update a UserManagement', () => {
-      const patchObject = { ...sampleWithPartialData };
-      const returnedFromService = { ...requireRestSample };
-      const expected = { ...sampleWithRequiredData };
-
-      service.partialUpdate(patchObject).subscribe(resp => (expectedResult = resp));
-
-      const req = httpMock.expectOne({ method: 'PATCH' });
-      req.flush(returnedFromService);
-      expect(expectedResult).toMatchObject(expected);
-    });
-
     it('should return a list of UserManagement', () => {
       const returnedFromService = { ...requireRestSample };
 
@@ -88,7 +74,7 @@ describe('UserManagement Service', () => {
     });
 
     it('should delete a UserManagement', () => {
-      service.delete('ABC').subscribe();
+      service.delete('Ozella.Kertzmann').subscribe();
 
       const requests = httpMock.match({ method: 'DELETE' });
       expect(requests).toHaveLength(1);
@@ -189,6 +175,21 @@ describe('UserManagement Service', () => {
 
         expect(compareResult1).toEqual(true);
         expect(compareResult2).toEqual(true);
+      });
+    });
+  });
+
+  describe('UserManagementsService', () => {
+    it('should list the userManagements of the params', async () => {
+      const userManagementsService = TestBed.inject(UserManagementsService);
+      userManagementsService.userManagementsParams.set({ page: 0 });
+      TestBed.tick();
+
+      httpMock.expectOne({ method: 'GET' }).flush([requireRestSample]);
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(userManagementsService.userManagements()).toMatchObject([sampleWithRequiredData]);
       });
     });
   });

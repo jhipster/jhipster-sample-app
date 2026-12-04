@@ -5,9 +5,8 @@ import { Observable } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
 import { createRequestOption } from 'app/core/request';
+import { entityUrl } from 'app/shared/jhipster/entity-url';
 import { IBankAccount, NewBankAccount } from '../bank-account.model';
-
-export type PartialUpdateBankAccount = Partial<IBankAccount> & Pick<IBankAccount, 'id'>;
 
 @Service()
 export class BankAccountsService {
@@ -38,21 +37,11 @@ export class BankAccountService extends BankAccountsService {
   }
 
   update(bankAccount: IBankAccount): Observable<IBankAccount> {
-    return this.http.put<IBankAccount>(
-      `${this.resourceUrl}/${encodeURIComponent(this.getBankAccountIdentifier(bankAccount))}`,
-      bankAccount,
-    );
-  }
-
-  partialUpdate(bankAccount: PartialUpdateBankAccount): Observable<IBankAccount> {
-    return this.http.patch<IBankAccount>(
-      `${this.resourceUrl}/${encodeURIComponent(this.getBankAccountIdentifier(bankAccount))}`,
-      bankAccount,
-    );
+    return this.http.put<IBankAccount>(entityUrl(this.resourceUrl, this.getBankAccountIdentifier(bankAccount)), bankAccount);
   }
 
   find(id: number): Observable<IBankAccount> {
-    return this.http.get<IBankAccount>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+    return this.http.get<IBankAccount>(entityUrl(this.resourceUrl, id));
   }
 
   query(req?: any): Observable<HttpResponse<IBankAccount[]>> {
@@ -61,7 +50,7 @@ export class BankAccountService extends BankAccountsService {
   }
 
   delete(id: number): Observable<undefined> {
-    return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+    return this.http.delete<undefined>(entityUrl(this.resourceUrl, id));
   }
 
   getBankAccountIdentifier(bankAccount: Pick<IBankAccount, 'id'>): number {

@@ -17,8 +17,8 @@ import { LabelService } from '../service/label.service';
 export class LabelDeleteDialog {
   label?: ILabel;
 
-  protected readonly labelService = inject(LabelService);
-  protected readonly activeModal = inject(NgbActiveModal);
+  private readonly labelService = inject(LabelService);
+  private readonly activeModal = inject(NgbActiveModal);
 
   cancel(): void {
     this.activeModal.dismiss();

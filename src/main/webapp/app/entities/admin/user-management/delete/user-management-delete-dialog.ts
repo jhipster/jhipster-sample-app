@@ -17,8 +17,8 @@ import { IUserManagement } from '../user-management.model';
 export class UserManagementDeleteDialog {
   userManagement?: IUserManagement;
 
-  protected readonly userManagementService = inject(UserManagementService);
-  protected readonly activeModal = inject(NgbActiveModal);
+  private readonly userManagementService = inject(UserManagementService);
+  private readonly activeModal = inject(NgbActiveModal);
 
   cancel(): void {
     this.activeModal.dismiss();

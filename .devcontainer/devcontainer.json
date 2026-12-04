@@ -5,7 +5,7 @@
   "build": {
     "dockerfile": "Dockerfile",
     "args": {
-      // Update the VARIANT arg to pick a Java version: 17, 19
+      // Update the VARIANT arg to pick a Java version: 21, 25
       // Append -bullseye or -buster to pin to an OS version.
       // Use the -bullseye variants on local arm64/Apple Silicon.
       "VARIANT": "21-bullseye",
@@ -28,18 +28,17 @@
       "extensions": [
         "angular.ng-template",
         "christian-kohler.npm-intellisense",
-        "firsttris.vscode-jest-runner",
-        "ms-vscode.vscode-typescript-tslint-plugin",
+        "vitest.explorer",
         "dbaeumer.vscode-eslint",
         "vscjava.vscode-java-pack",
-        "pivotal.vscode-boot-dev-pack",
+        "vmware.vscode-boot-dev-pack",
         "esbenp.prettier-vscode"
       ]
     }
   },
 
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
-  "forwardPorts": [4200, 3001, 9000, 8080],
+  "forwardPorts": [9060, 8080],
 
   // Use 'postCreateCommand' to run commands after the container is created.
   // "postCreateCommand": "java -version",

@@ -31,10 +31,10 @@ describe('Label Management Delete Component', () => {
       vi.spyOn(mockActiveModal, 'close');
 
       // WHEN
-      comp.confirmDelete(123);
+      comp.confirmDelete(4199);
 
       // THEN
-      expect(service.delete).toHaveBeenCalledWith(123);
+      expect(service.delete).toHaveBeenCalledWith(4199);
       expect(mockActiveModal.close).toHaveBeenCalledWith('deleted');
     });
   });

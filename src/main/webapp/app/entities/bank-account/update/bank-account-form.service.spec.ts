@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { sampleWithNewData, sampleWithRequiredData } from '../bank-account.test-samples';
@@ -13,77 +14,59 @@ describe('BankAccount Form Service', () => {
   });
 
   describe('Service methods', () => {
-    describe('createBankAccountFormGroup', () => {
-      it('should create a new form with FormControl', () => {
-        const formGroup = service.createBankAccountFormGroup();
+    describe('createBankAccountFormModel', () => {
+      it('should create the model of a new entity', () => {
+        const model = service.createBankAccountFormModel();
 
-        expect(formGroup.controls).toEqual(
-          expect.objectContaining({
-            id: expect.any(Object),
-            name: expect.any(Object),
-            balance: expect.any(Object),
-            user: expect.any(Object),
-          }),
-        );
+        expect(Object.keys(model)).toEqual(expect.arrayContaining(['id', 'name', 'balance', 'user']));
+      });
+    });
+
+    describe('createBankAccountForm', () => {
+      it('should create the form of the model', () => {
+        const model = signal(service.createBankAccountFormModel(sampleWithRequiredData));
+
+        const form = TestBed.runInInjectionContext(() => service.createBankAccountForm(model));
+
+        expect(form().value()).toEqual(model());
       });
 
-      it('passing IBankAccount should create a new form with FormGroup', () => {
-        const formGroup = service.createBankAccountFormGroup(sampleWithRequiredData);
+      it('should accept the values of an entity with its required data', () => {
+        const entity = sampleWithRequiredData;
+        const form = TestBed.runInInjectionContext(() => service.createBankAccountForm(signal(service.createBankAccountFormModel(entity))));
 
-        expect(formGroup.controls).toEqual(
-          expect.objectContaining({
-            id: expect.any(Object),
-            name: expect.any(Object),
-            balance: expect.any(Object),
-            user: expect.any(Object),
-          }),
-        );
+        expect(
+          form()
+            .errorSummary()
+            .map(error => error.kind),
+        ).toEqual([]);
+        expect(form().valid()).toBe(true);
+      });
+
+      it('should keep the id readonly', () => {
+        const form = TestBed.runInInjectionContext(() => service.createBankAccountForm(signal(service.createBankAccountFormModel())));
+
+        expect(form.id().readonly()).toBe(true);
       });
     });
 
     describe('getBankAccount', () => {
       it('should return NewBankAccount for default BankAccount initial value', () => {
-        const formGroup = service.createBankAccountFormGroup(sampleWithNewData);
-
-        const bankAccount = service.getBankAccount(formGroup);
+        const bankAccount = service.getBankAccount(service.createBankAccountFormModel(sampleWithNewData));
 
         expect(bankAccount).toMatchObject(sampleWithNewData);
       });
 
       it('should return NewBankAccount for empty BankAccount initial value', () => {
-        const formGroup = service.createBankAccountFormGroup();
-
-        const bankAccount = service.getBankAccount(formGroup);
+        const bankAccount = service.getBankAccount(service.createBankAccountFormModel());
 
         expect(bankAccount).toMatchObject({});
       });
 
       it('should return IBankAccount', () => {
-        const formGroup = service.createBankAccountFormGroup(sampleWithRequiredData);
-
-        const bankAccount = service.getBankAccount(formGroup);
+        const bankAccount = service.getBankAccount(service.createBankAccountFormModel(sampleWithRequiredData));
 
         expect(bankAccount).toMatchObject(sampleWithRequiredData);
-      });
-    });
-
-    describe('resetForm', () => {
-      it('passing IBankAccount should not enable id FormControl', () => {
-        const formGroup = service.createBankAccountFormGroup();
-        expect(formGroup.controls.id.disabled).toBe(true);
-
-        service.resetForm(formGroup, sampleWithRequiredData);
-
-        expect(formGroup.controls.id.disabled).toBe(true);
-      });
-
-      it('passing NewBankAccount should disable id FormControl', () => {
-        const formGroup = service.createBankAccountFormGroup(sampleWithRequiredData);
-        expect(formGroup.controls.id.disabled).toBe(true);
-
-        service.resetForm(formGroup, { id: null });
-
-        expect(formGroup.controls.id.disabled).toBe(true);
       });
     });
   });

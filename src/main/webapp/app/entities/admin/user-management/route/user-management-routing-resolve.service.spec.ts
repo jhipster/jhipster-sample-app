@@ -37,7 +37,7 @@ describe('UserManagement routing resolve service', () => {
     it('should return IUserManagement returned by find', async () => {
       // GIVEN
       service.find = vi.fn(login => of({ login }));
-      mockActivatedRouteSnapshot.params = { login: 'ABC' };
+      mockActivatedRouteSnapshot.params = { login: 'Ozella.Kertzmann' };
 
       // WHEN
       await new Promise<void>(resolve => {
@@ -45,8 +45,8 @@ describe('UserManagement routing resolve service', () => {
           userManagementResolve(mockActivatedRouteSnapshot).subscribe({
             next(result) {
               // THEN
-              expect(service.find).toHaveBeenCalledWith('ABC');
-              expect(result).toEqual({ login: 'ABC' });
+              expect(service.find).toHaveBeenCalledWith('Ozella.Kertzmann');
+              expect(result).toEqual({ login: 'Ozella.Kertzmann' });
               resolve();
             },
           });
@@ -77,13 +77,13 @@ describe('UserManagement routing resolve service', () => {
     it('should route to 404 page if data not found in server', async () => {
       // GIVEN
       vi.spyOn(service, 'find').mockReturnValue(throwError(() => new HttpErrorResponse({ status: 404, statusText: 'Not Found' })));
-      mockActivatedRouteSnapshot.params = { login: 'ABC' };
+      mockActivatedRouteSnapshot.params = { login: 'Ozella.Kertzmann' };
 
       // WHEN
       await TestBed.runInInjectionContext(async () => {
         await expect(lastValueFrom(userManagementResolve(mockActivatedRouteSnapshot))).rejects.toThrow('no elements in sequence');
         // THEN
-        expect(service.find).toHaveBeenCalledWith('ABC');
+        expect(service.find).toHaveBeenCalledWith('Ozella.Kertzmann');
         expect(mockRouter.navigate).toHaveBeenCalledWith(['404']);
       });
     });
@@ -93,13 +93,13 @@ describe('UserManagement routing resolve service', () => {
       vi.spyOn(service, 'find').mockReturnValue(
         throwError(() => new HttpErrorResponse({ status: 500, statusText: 'Internal Server Error' })),
       );
-      mockActivatedRouteSnapshot.params = { login: 'ABC' };
+      mockActivatedRouteSnapshot.params = { login: 'Ozella.Kertzmann' };
 
       // WHEN
       await TestBed.runInInjectionContext(async () => {
         await expect(lastValueFrom(userManagementResolve(mockActivatedRouteSnapshot))).rejects.toThrow('no elements in sequence');
         // THEN
-        expect(service.find).toHaveBeenCalledWith('ABC');
+        expect(service.find).toHaveBeenCalledWith('Ozella.Kertzmann');
         expect(mockRouter.navigate).toHaveBeenCalledWith(['error']);
       });
     });

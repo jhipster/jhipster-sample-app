@@ -15,9 +15,9 @@ const authorityResolve = (route: ActivatedRouteSnapshot): Observable<null | IAut
     return service.find(name).pipe(
       catchError((error: HttpErrorResponse) => {
         if (error.status === 404) {
-          router.navigate(['404']);
+          void router.navigate(['404']);
         } else {
-          router.navigate(['error']);
+          void router.navigate(['error']);
         }
         return EMPTY;
       }),

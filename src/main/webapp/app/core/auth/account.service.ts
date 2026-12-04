@@ -1,9 +1,9 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { TranslateService } from '@ngx-translate/core';
-import { Observable, catchError, of, shareReplay, tap } from 'rxjs';
+import { Observable, catchError, of, shareReplay, tap, throwError } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
 
@@ -15,7 +15,7 @@ export class AccountService {
   private readonly userIdentity = signal<Account | null>(null);
   // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly account = this.userIdentity.asReadonly();
-  private accountCache$?: Observable<Account> | null;
+  private accountCache$?: Observable<Account | null> | null;
 
   private readonly translateService = inject(TranslateService);
   private readonly http = inject(HttpClient);
@@ -29,7 +29,8 @@ export class AccountService {
   authenticate(identity: Account | null): void {
     this.userIdentity.set(identity);
     if (!identity) {
-      this.accountCache$ = null;
+      // Signed out, there is no account until a sign in fetches it.
+      this.accountCache$ = of(null);
     }
   }
 
@@ -47,7 +48,12 @@ export class AccountService {
   identity(force?: boolean): Observable<Account | null> {
     if (!this.accountCache$ || force) {
       this.accountCache$ = this.fetch().pipe(
-        tap((account: Account) => {
+        // Without a session there is no account, and no reason to fetch it again.
+        catchError((error: unknown) => (error instanceof HttpErrorResponse && error.status === 401 ? of(null) : throwError(() => error))),
+        tap((account: Account | null) => {
+          if (!account) {
+            return;
+          }
           this.authenticate(account);
 
           // After retrieve the account info, the language will be changed to
@@ -79,7 +85,7 @@ export class AccountService {
     const previousUrl = this.stateStorageService.getUrl();
     if (previousUrl) {
       this.stateStorageService.clearUrl();
-      this.router.navigateByUrl(previousUrl);
+      void this.router.navigateByUrl(previousUrl);
     }
   }
 }

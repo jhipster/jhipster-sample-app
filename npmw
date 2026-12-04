@@ -14,7 +14,7 @@ fi
 NPM_EXE="$repodir/npm/bin/npm-cli.js"
 NODE_EXE="$bindir/node"
 
-if [ ! -x "$NPM_EXE" ] || [ ! -x "$NODE_EXE" ]; then
+if [ ! -f "$NPM_EXE" ] || [ ! -x "$NODE_EXE" ]; then
   $installCommand || true
 fi
 
@@ -25,7 +25,7 @@ else
   NODE_EXE='node'
 fi
 
-if [ ! -x "$NPM_EXE" ]; then
+if [ ! -f "$NPM_EXE" ]; then
   echo "Local npm not found, using npm installed globally"
   npm "$@"
 else

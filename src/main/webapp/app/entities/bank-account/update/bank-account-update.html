@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+    <form name="editForm" [formRoot]="editForm">
       <h2
         id="jhi-bank-account-heading"
         data-cy="BankAccountCreateUpdateHeading"
@@ -10,38 +10,40 @@
       </h2>
 
       <div>
-        <jhi-alert-error />
+        <jhi-alert-error [formFields]="serverErrorFields" />
 
-        @if (editForm.controls.id.value !== null) {
+        @if (editForm.id().value() !== null) {
           <div class="mb-3">
             <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+            <input type="number" class="form-control" id="field_id" data-cy="id" [formField]="editForm.id" />
           </div>
         }
 
-        @let nameRef = editForm.get('name')!;
+        @let nameRef = editForm.name();
         <div class="mb-3">
           <label class="form-label" for="field_name" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.name">Name</label>
-          <input type="text" class="form-control" name="name" id="field_name" data-cy="name" formControlName="name" />
-          @if (nameRef.invalid && (nameRef.dirty || nameRef.touched)) {
+          <input type="text" class="form-control" id="field_name" data-cy="name" [formField]="editForm.name" />
+          <jhi-server-error [field]="editForm.name" />
+          @if (nameRef.invalid() && (nameRef.dirty() || nameRef.touched())) {
             <div>
-              @if (nameRef.errors?.required) {
+              @if (nameRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
             </div>
           }
         </div>
 
-        @let balanceRef = editForm.get('balance')!;
+        @let balanceRef = editForm.balance();
         <div class="mb-3">
           <label class="form-label" for="field_balance" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.balance">Balance</label>
-          <input type="number" class="form-control" name="balance" id="field_balance" data-cy="balance" formControlName="balance" />
-          @if (balanceRef.invalid && (balanceRef.dirty || balanceRef.touched)) {
+          <input type="number" class="form-control" id="field_balance" data-cy="balance" [formField]="editForm.balance" />
+          <jhi-server-error [field]="editForm.balance" />
+          @if (balanceRef.invalid() && (balanceRef.dirty() || balanceRef.touched())) {
             <div>
-              @if (balanceRef.errors?.required) {
+              @if (balanceRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
-              <small class="form-text text-danger" [hidden]="!balanceRef.errors?.number" jhiTranslate="entity.validation.number"
+              <small class="form-text text-danger" [hidden]="!balanceRef.getError('parse')" jhiTranslate="entity.validation.number"
                 >This field should be a number.</small
               >
             </div>
@@ -50,13 +52,21 @@
 
         <div class="mb-3">
           <label class="form-label" for="field_user" jhiTranslate="jhipsterSampleApplicationApp.bankAccount.user">User</label>
-          <select class="form-select" id="field_user" data-cy="user" name="user" formControlName="user" [compareWith]="compareUser">
-            <option [ngValue]="null"></option>
+          <select
+            class="form-select"
+            id="field_user"
+            data-cy="user"
+            [formField]="editForm.user"
+            [jhiSelectOptions]="usersSharedCollection()"
+            [compareWith]="compareUser"
+          >
+            <option value=""></option>
             @for (userOption of usersSharedCollection(); track $index) {
-              <option [ngValue]="userOption">{{ userOption.login }}</option>
+              <option [value]="$index">{{ userOption.login }}</option>
             }
           </select>
         </div>
+        <jhi-server-error [field]="editForm.user" />
       </div>
 
       <div>
@@ -68,10 +78,10 @@
           type="submit"
           id="save-entity"
           data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
+          [disabled]="editForm().submitting()"
           class="btn btn-primary"
         >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+          <fa-icon icon="floppy-disk" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
         </button>
       </div>
     </form>

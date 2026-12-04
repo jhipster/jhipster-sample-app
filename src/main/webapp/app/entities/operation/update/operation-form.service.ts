@@ -1,9 +1,10 @@
-import { Service } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Service, WritableSignal } from '@angular/core';
+import { FieldTree, FormOptions, form, readonly, required } from '@angular/forms/signals';
 
 import dayjs from 'dayjs/esm';
 
 import { DATE_TIME_FORMAT } from 'app/config';
+import { keepEmptyText } from 'app/shared/form';
 import { IOperation, NewOperation } from '../operation.model';
 
 /**
@@ -12,99 +13,75 @@ import { IOperation, NewOperation } from '../operation.model';
 type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>> & { id: T['id'] };
 
 /**
- * Type for createFormGroup and resetForm argument.
- * It accepts IOperation for edit and NewOperationFormGroupInput for create.
+ * Type for the createFormModel argument.
+ * It accepts IOperation for edit and NewOperationFormInput for create.
  */
-type OperationFormGroupInput = IOperation | PartialWithRequiredKeyOf<NewOperation>;
+type OperationFormInput = IOperation | PartialWithRequiredKeyOf<NewOperation>;
+
+type OperationFormDefaults = Pick<NewOperation, 'id' | 'labels'>;
 
 /**
- * Type that converts some properties for forms.
+ * The value of the form: the text fields are strings, empty when the entity has no value, and the dates and times
+ * are the text of their inputs.
  */
-type FormValueOf<T extends IOperation | NewOperation> = Omit<T, 'date'> & {
-  date?: string | null;
+export type OperationFormModel = {
+  id: IOperation['id'] | NewOperation['id'];
+  date: string;
+  description: string;
+  amount: NonNullable<IOperation['amount']> | null;
+  bankAccount: NonNullable<IOperation['bankAccount']> | null;
+  labels: NonNullable<IOperation['labels']>;
 };
 
-type OperationFormRawValue = FormValueOf<IOperation>;
-
-type NewOperationFormRawValue = FormValueOf<NewOperation>;
-
-type OperationFormDefaults = Pick<NewOperation, 'id' | 'date' | 'labels'>;
-
-type OperationFormGroupContent = {
-  id: FormControl<OperationFormRawValue['id'] | NewOperation['id']>;
-  date: FormControl<OperationFormRawValue['date']>;
-  description: FormControl<OperationFormRawValue['description']>;
-  amount: FormControl<OperationFormRawValue['amount']>;
-  bankAccount: FormControl<OperationFormRawValue['bankAccount']>;
-  labels: FormControl<OperationFormRawValue['labels']>;
-};
-
-export type OperationFormGroup = FormGroup<OperationFormGroupContent>;
+export type OperationForm = FieldTree<OperationFormModel>;
 
 @Service()
 export class OperationFormService {
-  createOperationFormGroup(operation?: OperationFormGroupInput): OperationFormGroup {
-    const operationRawValue = this.convertOperationToOperationRawValue({
-      ...this.getFormDefaults(),
-      ...(operation ?? { id: null }),
-    });
-
-    return new FormGroup<OperationFormGroupContent>({
-      id: new FormControl(
-        { value: operationRawValue.id, disabled: true },
-        {
-          nonNullable: true,
-          validators: [Validators.required],
-        },
-      ),
-      date: new FormControl(operationRawValue.date, {
-        validators: [Validators.required],
-      }),
-      description: new FormControl(operationRawValue.description),
-      amount: new FormControl(operationRawValue.amount, {
-        validators: [Validators.required],
-      }),
-      bankAccount: new FormControl(operationRawValue.bankAccount),
-      labels: new FormControl(operationRawValue.labels ?? []),
-    });
+  createOperationFormModel(operation?: OperationFormInput): OperationFormModel {
+    const value: Partial<IOperation> | Partial<NewOperation> = { ...this.getFormDefaults(), ...operation };
+    return {
+      id: value.id ?? null,
+      date: value.date ? dayjs(value.date).format(DATE_TIME_FORMAT) : '',
+      description: value.description ?? '',
+      amount: value.amount ?? null,
+      bankAccount: value.bankAccount ?? null,
+      labels: value.labels ?? [],
+    };
   }
 
-  getOperation(form: OperationFormGroup): IOperation | NewOperation {
-    return this.convertOperationRawValueToOperation(form.getRawValue());
+  /**
+   * The form of the model, its validation included, created in an injection context.
+   */
+  createOperationForm(model: WritableSignal<OperationFormModel>, options: FormOptions<OperationFormModel> = {}): OperationForm {
+    return form(
+      model,
+      path => {
+        readonly(path.id);
+        required(path.date);
+        required(path.amount);
+      },
+      options,
+    );
   }
 
-  resetForm(form: OperationFormGroup, operation: OperationFormGroupInput): void {
-    const operationRawValue = this.convertOperationToOperationRawValue({ ...this.getFormDefaults(), ...operation });
-    form.reset({
-      ...operationRawValue,
-      id: { value: operationRawValue.id, disabled: true },
-    });
+  /**
+   * The entity of the form. An empty value of the form keeps the empty value of the edited entity, a null one included.
+   */
+  getOperation(model: OperationFormModel, operation?: OperationFormInput | null): IOperation | NewOperation {
+    return {
+      id: model.id,
+      date: model.date ? dayjs(model.date, DATE_TIME_FORMAT).toJSON() : null,
+      description: keepEmptyText(model.description, operation?.description),
+      amount: model.amount,
+      bankAccount: model.bankAccount,
+      labels: model.labels,
+    };
   }
 
   private getFormDefaults(): OperationFormDefaults {
-    const currentTime = dayjs();
-
     return {
       id: null,
-      date: currentTime,
       labels: [],
-    };
-  }
-
-  private convertOperationRawValueToOperation(rawOperation: OperationFormRawValue | NewOperationFormRawValue): IOperation | NewOperation {
-    return {
-      ...rawOperation,
-      date: dayjs(rawOperation.date, DATE_TIME_FORMAT),
-    };
-  }
-
-  private convertOperationToOperationRawValue(
-    operation: IOperation | (Partial<NewOperation> & OperationFormDefaults),
-  ): OperationFormRawValue | PartialWithRequiredKeyOf<NewOperationFormRawValue> {
-    return {
-      ...operation,
-      date: operation.date ? operation.date.format(DATE_TIME_FORMAT) : undefined,
-      labels: operation.labels ?? [],
     };
   }
 }

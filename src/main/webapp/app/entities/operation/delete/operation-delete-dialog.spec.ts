@@ -31,10 +31,10 @@ describe('Operation Management Delete Component', () => {
       vi.spyOn(mockActiveModal, 'close');
 
       // WHEN
-      comp.confirmDelete(123);
+      comp.confirmDelete(13822);
 
       // THEN
-      expect(service.delete).toHaveBeenCalledWith(123);
+      expect(service.delete).toHaveBeenCalledWith(13822);
       expect(mockActiveModal.close).toHaveBeenCalledWith('deleted');
     });
   });

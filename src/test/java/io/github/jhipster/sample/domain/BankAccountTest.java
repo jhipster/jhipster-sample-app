@@ -4,7 +4,7 @@ import static io.github.jhipster.sample.domain.BankAccountTestSamples.*;
 import static io.github.jhipster.sample.domain.OperationTestSamples.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.jhipster.sample.web.rest.TestUtil;
+import io.github.jhipster.sample.test.util.TestUtil;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;

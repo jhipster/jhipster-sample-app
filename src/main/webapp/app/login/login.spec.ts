@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { submit } from '@angular/forms/signals';
 import { ActivatedRoute, Navigation, Router } from '@angular/router';
 
 import { provideTranslateService } from '@ngx-translate/core';
@@ -49,6 +50,20 @@ describe('Login', () => {
     vi.spyOn(mockRouter, 'navigate');
     mockLoginService = TestBed.inject(LoginService);
     mockAccountService = TestBed.inject(AccountService);
+  });
+
+  describe('session', () => {
+    it('should not tell that a session expired by default', () => {
+      expect(comp.sessionExpired()).toBe(false);
+    });
+
+    it('should tell that the session expired when the navigation says it', () => {
+      vi.spyOn(TestBed.inject(Router), 'currentNavigation').mockReturnValue({
+        extras: { state: { sessionExpired: true } },
+      } as unknown as Navigation);
+
+      expect(TestBed.createComponent(Login).componentInstance.sessionExpired()).toBe(true);
+    });
   });
 
   describe('ngOnInit', () => {
@@ -104,7 +119,7 @@ describe('Login', () => {
   });
 
   describe('login', () => {
-    it('should authenticate the user and navigate to home page', () => {
+    it('should authenticate the user and navigate to home page', async () => {
       // GIVEN
       const credentials = {
         username: 'admin',
@@ -112,14 +127,14 @@ describe('Login', () => {
         rememberMe: true,
       };
 
-      comp.loginForm.patchValue({
+      comp.loginModel.set({
         username: 'admin',
         password: 'admin',
         rememberMe: true,
       });
 
       // WHEN
-      comp.login();
+      await submit(comp.loginForm);
 
       // THEN
       expect(comp.authenticationError()).toEqual(false);
@@ -127,24 +142,36 @@ describe('Login', () => {
       expect(mockRouter.navigate).toHaveBeenCalledWith(['']);
     });
 
-    it('should authenticate the user but not navigate to home page if authentication process is already routing to cached url from localstorage', () => {
+    it('should authenticate the user but not navigate to home page if authentication process is already routing to cached url from localstorage', async () => {
       // GIVEN
       vi.spyOn(mockRouter, 'currentNavigation').mockReturnValue({} as Navigation);
+      comp.loginModel.set({ username: 'admin', password: 'admin', rememberMe: false });
 
       // WHEN
-      comp.login();
+      await submit(comp.loginForm);
 
       // THEN
       expect(comp.authenticationError()).toEqual(false);
       expect(mockRouter.navigate).not.toHaveBeenCalled();
     });
 
-    it('should stay on login form and show error message on login error', () => {
+    it('should not authenticate without a username or a password', async () => {
+      // WHEN
+      await submit(comp.loginForm);
+
+      // THEN
+      expect(mockLoginService.login).not.toHaveBeenCalled();
+      expect(comp.loginForm.username().touched()).toEqual(true);
+      expect(comp.loginForm.password().touched()).toEqual(true);
+    });
+
+    it('should stay on login form and show error message on login error', async () => {
       // GIVEN
-      mockLoginService.login = vi.fn(() => throwError(Error));
+      mockLoginService.login = vi.fn(() => throwError(() => new Error()));
+      comp.loginModel.set({ username: 'admin', password: 'admin', rememberMe: false });
 
       // WHEN
-      comp.login();
+      await submit(comp.loginForm);
 
       // THEN
       expect(comp.authenticationError()).toEqual(true);

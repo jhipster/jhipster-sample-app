@@ -1,5 +1,5 @@
-import { Service } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Service, Signal, WritableSignal } from '@angular/core';
+import { FieldTree, FormOptions, form, maxLength, readonly, required } from '@angular/forms/signals';
 
 import { IAuthority, NewAuthority } from '../authority.model';
 
@@ -9,45 +9,55 @@ import { IAuthority, NewAuthority } from '../authority.model';
 type PartialWithRequiredKeyOf<T extends { name: unknown }> = Partial<Omit<T, 'name'>> & { name: T['name'] };
 
 /**
- * Type for createFormGroup and resetForm argument.
- * It accepts IAuthority for edit and NewAuthorityFormGroupInput for create.
+ * Type for the createFormModel argument.
+ * It accepts IAuthority for edit and NewAuthorityFormInput for create.
  */
-type AuthorityFormGroupInput = IAuthority | PartialWithRequiredKeyOf<NewAuthority>;
+type AuthorityFormInput = IAuthority | PartialWithRequiredKeyOf<NewAuthority>;
 
 type AuthorityFormDefaults = Pick<NewAuthority, 'name'>;
 
-type AuthorityFormGroupContent = {
-  name: FormControl<IAuthority['name'] | NewAuthority['name']>;
+/**
+ * The value of the form: the text fields are strings, empty when the entity has no value, and the dates and times
+ * are the text of their inputs.
+ */
+export type AuthorityFormModel = {
+  name: string;
 };
 
-export type AuthorityFormGroup = FormGroup<AuthorityFormGroupContent>;
+export type AuthorityForm = FieldTree<AuthorityFormModel>;
 
 @Service()
 export class AuthorityFormService {
-  createAuthorityFormGroup(authority?: AuthorityFormGroupInput): AuthorityFormGroup {
-    const authorityRawValue = {
-      ...this.getFormDefaults(),
-      ...(authority ?? { name: null }),
+  createAuthorityFormModel(authority?: AuthorityFormInput): AuthorityFormModel {
+    const value: Partial<IAuthority> | Partial<NewAuthority> = { ...this.getFormDefaults(), ...authority };
+    return {
+      name: value.name ?? '',
     };
-
-    return new FormGroup<AuthorityFormGroupContent>({
-      name: new FormControl(authorityRawValue.name, {
-        nonNullable: true,
-        validators: [Validators.required, Validators.maxLength(50)],
-      }),
-    });
   }
 
-  getAuthority(form: AuthorityFormGroup): NewAuthority {
-    return form.getRawValue() as NewAuthority;
+  /**
+   * The form of the model, its validation included, created in an injection context.
+   */
+  createAuthorityForm(
+    model: WritableSignal<AuthorityFormModel>,
+    editing: Signal<boolean>,
+    options: FormOptions<AuthorityFormModel> = {},
+  ): AuthorityForm {
+    return form(
+      model,
+      path => {
+        readonly(path.name, { when: () => editing() });
+        required(path.name);
+        maxLength(path.name, 50);
+      },
+      options,
+    );
   }
 
-  resetForm(form: AuthorityFormGroup, authority: AuthorityFormGroupInput): void {
-    const authorityRawValue = { ...this.getFormDefaults(), ...authority };
-    form.reset({
-      ...authorityRawValue,
-      name: { value: authorityRawValue.name, disabled: authorityRawValue.name !== null },
-    });
+  getAuthority(model: AuthorityFormModel): NewAuthority {
+    return {
+      name: model.name || null,
+    } as NewAuthority;
   }
 
   private getFormDefaults(): AuthorityFormDefaults {

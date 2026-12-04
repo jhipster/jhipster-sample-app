@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { submit } from '@angular/forms/signals';
 
 import { provideTranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
@@ -44,7 +45,7 @@ describe('Settings', () => {
     mockAccountService.identity = vi.fn(() => of(account));
   });
 
-  it('should send the current identity upon save', () => {
+  it('should send the current identity upon save', async () => {
     // GIVEN
     mockAccountService.save = vi.fn(() => of({}));
     const settingsFormValues = {
@@ -56,34 +57,34 @@ describe('Settings', () => {
 
     // WHEN
     comp.ngOnInit();
-    comp.save();
+    await submit(comp.settingsForm);
 
     // THEN
     expect(mockAccountService.identity).toHaveBeenCalled();
     expect(mockAccountService.save).toHaveBeenCalledWith(account);
     expect(mockAccountService.authenticate).toHaveBeenCalledWith(account);
-    expect(comp.settingsForm.value).toMatchObject(settingsFormValues);
+    expect(comp.settingsModel()).toMatchObject(settingsFormValues);
   });
 
-  it('should notify of success upon successful save', () => {
+  it('should notify of success upon successful save', async () => {
     // GIVEN
     mockAccountService.save = vi.fn(() => of({}));
 
     // WHEN
     comp.ngOnInit();
-    comp.save();
+    await submit(comp.settingsForm);
 
     // THEN
     expect(comp.success()).toBe(true);
   });
 
-  it('should notify of error upon failed save', () => {
+  it('should notify of error upon failed save', async () => {
     // GIVEN
-    mockAccountService.save = vi.fn(() => throwError(Error));
+    mockAccountService.save = vi.fn(() => throwError(() => new Error()));
 
     // WHEN
     comp.ngOnInit();
-    comp.save();
+    await submit(comp.settingsForm);
 
     // THEN
     expect(comp.success()).toBe(false);

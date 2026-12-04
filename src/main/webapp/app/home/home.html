@@ -11,7 +11,7 @@
     <div>
       @if (account(); as accountRef) {
         <div class="alert alert-success">
-          <span id="home-logged-message" jhiTranslate="home.logged.message" [translateValues]="{ username: accountRef.login }"
+          <span jhiTranslate="home.logged.message" [translateValues]="{ username: accountRef.login }"
             >You are logged in as user &quot;{{ accountRef.login }}&quot;.</span
           >
         </div>

@@ -17,9 +17,9 @@ export default class Main implements OnInit {
   private readonly renderer: Renderer2;
   private readonly htmlElement: HTMLElement;
 
+  private readonly accountService = inject(AccountService);
   private readonly router = inject(Router);
   private readonly titleStrategy = inject(TitleStrategy);
-  private readonly accountService = inject(AccountService);
   private readonly document = inject(DOCUMENT);
   private readonly translateService = inject(TranslateService);
   private readonly rootRenderer = inject(RendererFactory2);

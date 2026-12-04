@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+    <form name="editForm" [formRoot]="editForm">
       <h2
         id="jhi-authority-heading"
         data-cy="AuthorityCreateUpdateHeading"
@@ -10,26 +10,19 @@
       </h2>
 
       <div>
-        <jhi-alert-error />
+        <jhi-alert-error [formFields]="serverErrorFields" />
 
-        @let nameRef = editForm.get('name')!;
+        @let nameRef = editForm.name();
         <div class="mb-3">
           <label class="form-label" for="field_name" jhiTranslate="jhipsterSampleApplicationApp.adminAuthority.name">Name</label>
-          <input
-            type="text"
-            class="form-control"
-            name="name"
-            id="field_name"
-            data-cy="name"
-            formControlName="name"
-            [readonly]="editForm.get('name')!.disabled"
-          />
-          @if (nameRef.invalid && (nameRef.dirty || nameRef.touched)) {
+          <input type="text" class="form-control" id="field_name" data-cy="name" [formField]="editForm.name" />
+          <jhi-server-error [field]="editForm.name" />
+          @if (nameRef.invalid() && (nameRef.dirty() || nameRef.touched())) {
             <div>
-              @if (nameRef.errors?.required) {
+              @if (nameRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
-              @if (nameRef.errors?.maxlength) {
+              @if (nameRef.getError('maxLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }"
                   >This field cannot be longer than 50 characters.</small
                 >
@@ -48,10 +41,10 @@
           type="submit"
           id="save-entity"
           data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
+          [disabled]="editForm().submitting()"
           class="btn btn-primary"
         >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+          <fa-icon icon="floppy-disk" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
         </button>
       </div>
     </form>

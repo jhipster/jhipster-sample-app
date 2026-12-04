@@ -3,22 +3,28 @@ package io.github.jhipster.sample.web.rest;
 import io.github.jhipster.sample.domain.Label;
 import io.github.jhipster.sample.repository.LabelRepository;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
+import jakarta.persistence.EntityManager;
+import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Validator;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Consumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * REST controller for managing {@link io.github.jhipster.sample.domain.Label}.
@@ -37,8 +43,17 @@ public class LabelResource {
 
     private final LabelRepository labelRepository;
 
-    public LabelResource(LabelRepository labelRepository) {
+    private final ObjectMapper om;
+
+    private final Validator validator;
+
+    private final EntityManager em;
+
+    public LabelResource(LabelRepository labelRepository, ObjectMapper om, Validator validator, EntityManager em) {
         this.labelRepository = labelRepository;
+        this.om = om;
+        this.validator = validator;
+        this.em = em;
     }
 
     /**
@@ -52,7 +67,7 @@ public class LabelResource {
     public ResponseEntity<Label> createLabel(@Valid @RequestBody Label label) throws URISyntaxException {
         LOG.debug("REST request to save Label : {}", label);
         if (label.getId() != null) {
-            throw new BadRequestAlertException("A new label cannot already have an ID", ENTITY_NAME, "idexists");
+            throw BadRequestAlertException.idexists(ENTITY_NAME);
         }
         label = labelRepository.save(label);
         return ResponseEntity.created(new URI("/api/labels/" + label.getId()))
@@ -71,18 +86,20 @@ public class LabelResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PutMapping("/{id}")
-    public ResponseEntity<Label> updateLabel(@PathVariable(value = "id", required = false) final Long id, @Valid @RequestBody Label label)
-        throws URISyntaxException {
+    public ResponseEntity<Label> updateLabel(
+        @PathVariable(value = "id", required = false) final Long id,
+        @Valid @RequestBody Label label
+    ) throws URISyntaxException {
         LOG.debug("REST request to update Label : {}, {}", id, label);
         if (label.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+            throw BadRequestAlertException.idnull(ENTITY_NAME);
         }
         if (!Objects.equals(id, label.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+            throw BadRequestAlertException.idinvalid(ENTITY_NAME);
         }
 
         if (!labelRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+            throw BadRequestAlertException.idnotfound(ENTITY_NAME);
         }
 
         label = labelRepository.save(label);
@@ -105,33 +122,46 @@ public class LabelResource {
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<Label> partialUpdateLabel(
         @PathVariable(value = "id", required = false) final Long id,
-        @NotNull @RequestBody Label label
+        @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            content = @io.swagger.v3.oas.annotations.media.Content(
+                schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = Label.class)
+            )
+        ) @RequestBody ObjectNode label
     ) throws URISyntaxException {
         LOG.debug("REST request to partially update Label : {}, {}", id, label);
-        if (label.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+        var idNode = label.remove("id");
+        if (idNode == null || idNode.isNull()) {
+            throw BadRequestAlertException.idnull(ENTITY_NAME);
         }
-        if (!Objects.equals(id, label.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+        if (!idNode.isIntegralNumber() || !idNode.canConvertToLong()) {
+            throw BadRequestAlertException.idinvalid(ENTITY_NAME);
+        }
+        if (!Objects.equals(id, idNode.longValue())) {
+            throw BadRequestAlertException.idinvalid(ENTITY_NAME);
         }
 
-        if (!labelRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
-
-        Optional<Label> result = labelRepository
-            .findById(label.getId())
+        return labelRepository
+            .findById(id)
             .map(existingLabel -> {
-                updateIfPresent(existingLabel::setLabel, label.getLabel());
-
-                return existingLabel;
+                try {
+                    em.clear();
+                    existingLabel = this.om.readerForUpdating(existingLabel).readValue(label);
+                    var violations = validator.validate(existingLabel);
+                    if (!violations.isEmpty()) {
+                        throw new ConstraintViolationException(violations);
+                    }
+                    return existingLabel;
+                } catch (JacksonException e) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid label", e);
+                }
             })
-            .map(labelRepository::save);
-
-        return ResponseUtil.wrapOrNotFound(
-            result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, label.getId().toString())
-        );
+            .map(labelRepository::save)
+            .map(res ->
+                ResponseEntity.ok()
+                    .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, res.getId().toString()))
+                    .body(res)
+            )
+            .orElseThrow(() -> BadRequestAlertException.idnotfound(ENTITY_NAME));
     }
 
     /**
@@ -171,11 +201,5 @@ public class LabelResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
-    }
-
-    private <T> void updateIfPresent(Consumer<T> setter, T value) {
-        if (value != null) {
-            setter.accept(value);
-        }
     }
 }

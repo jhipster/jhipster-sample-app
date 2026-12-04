@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { sampleWithNewData, sampleWithRequiredData } from '../label.test-samples';
@@ -13,75 +14,59 @@ describe('Label Form Service', () => {
   });
 
   describe('Service methods', () => {
-    describe('createLabelFormGroup', () => {
-      it('should create a new form with FormControl', () => {
-        const formGroup = service.createLabelFormGroup();
+    describe('createLabelFormModel', () => {
+      it('should create the model of a new entity', () => {
+        const model = service.createLabelFormModel();
 
-        expect(formGroup.controls).toEqual(
-          expect.objectContaining({
-            id: expect.any(Object),
-            label: expect.any(Object),
-            operations: expect.any(Object),
-          }),
-        );
+        expect(Object.keys(model)).toEqual(expect.arrayContaining(['id', 'label']));
+      });
+    });
+
+    describe('createLabelForm', () => {
+      it('should create the form of the model', () => {
+        const model = signal(service.createLabelFormModel(sampleWithRequiredData));
+
+        const form = TestBed.runInInjectionContext(() => service.createLabelForm(model));
+
+        expect(form().value()).toEqual(model());
       });
 
-      it('passing ILabel should create a new form with FormGroup', () => {
-        const formGroup = service.createLabelFormGroup(sampleWithRequiredData);
+      it('should accept the values of an entity with its required data', () => {
+        const entity = sampleWithRequiredData;
+        const form = TestBed.runInInjectionContext(() => service.createLabelForm(signal(service.createLabelFormModel(entity))));
 
-        expect(formGroup.controls).toEqual(
-          expect.objectContaining({
-            id: expect.any(Object),
-            label: expect.any(Object),
-            operations: expect.any(Object),
-          }),
-        );
+        expect(
+          form()
+            .errorSummary()
+            .map(error => error.kind),
+        ).toEqual([]);
+        expect(form().valid()).toBe(true);
+      });
+
+      it('should keep the id readonly', () => {
+        const form = TestBed.runInInjectionContext(() => service.createLabelForm(signal(service.createLabelFormModel())));
+
+        expect(form.id().readonly()).toBe(true);
       });
     });
 
     describe('getLabel', () => {
       it('should return NewLabel for default Label initial value', () => {
-        const formGroup = service.createLabelFormGroup(sampleWithNewData);
-
-        const label = service.getLabel(formGroup);
+        const label = service.getLabel(service.createLabelFormModel(sampleWithNewData));
 
         expect(label).toMatchObject(sampleWithNewData);
       });
 
       it('should return NewLabel for empty Label initial value', () => {
-        const formGroup = service.createLabelFormGroup();
-
-        const label = service.getLabel(formGroup);
+        const label = service.getLabel(service.createLabelFormModel());
 
         expect(label).toMatchObject({});
       });
 
       it('should return ILabel', () => {
-        const formGroup = service.createLabelFormGroup(sampleWithRequiredData);
-
-        const label = service.getLabel(formGroup);
+        const label = service.getLabel(service.createLabelFormModel(sampleWithRequiredData));
 
         expect(label).toMatchObject(sampleWithRequiredData);
-      });
-    });
-
-    describe('resetForm', () => {
-      it('passing ILabel should not enable id FormControl', () => {
-        const formGroup = service.createLabelFormGroup();
-        expect(formGroup.controls.id.disabled).toBe(true);
-
-        service.resetForm(formGroup, sampleWithRequiredData);
-
-        expect(formGroup.controls.id.disabled).toBe(true);
-      });
-
-      it('passing NewLabel should disable id FormControl', () => {
-        const formGroup = service.createLabelFormGroup(sampleWithRequiredData);
-        expect(formGroup.controls.id.disabled).toBe(true);
-
-        service.resetForm(formGroup, { id: null });
-
-        expect(formGroup.controls.id.disabled).toBe(true);
       });
     });
   });

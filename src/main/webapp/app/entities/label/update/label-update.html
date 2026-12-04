@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+    <form name="editForm" [formRoot]="editForm">
       <h2
         id="jhi-label-heading"
         data-cy="LabelCreateUpdateHeading"
@@ -10,48 +10,32 @@
       </h2>
 
       <div>
-        <jhi-alert-error />
+        <jhi-alert-error [formFields]="serverErrorFields" />
 
-        @if (editForm.controls.id.value !== null) {
+        @if (editForm.id().value() !== null) {
           <div class="mb-3">
             <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+            <input type="number" class="form-control" id="field_id" data-cy="id" [formField]="editForm.id" />
           </div>
         }
 
-        @let labelRef = editForm.get('label')!;
+        @let labelRef = editForm.label();
         <div class="mb-3">
           <label class="form-label" for="field_label" jhiTranslate="jhipsterSampleApplicationApp.label.label">Label</label>
-          <input type="text" class="form-control" name="label" id="field_label" data-cy="label" formControlName="label" />
-          @if (labelRef.invalid && (labelRef.dirty || labelRef.touched)) {
+          <input type="text" class="form-control" id="field_label" data-cy="label" [formField]="editForm.label" />
+          <jhi-server-error [field]="editForm.label" />
+          @if (labelRef.invalid() && (labelRef.dirty() || labelRef.touched())) {
             <div>
-              @if (labelRef.errors?.required) {
+              @if (labelRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
-              @if (labelRef.errors?.minlength) {
+              @if (labelRef.getError('minLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '3' }"
                   >This field is required to be at least 3 characters.</small
                 >
               }
             </div>
           }
-        </div>
-
-        <div class="mb-3">
-          <label for="field_operations" jhiTranslate="jhipsterSampleApplicationApp.label.operation">Operation</label>
-          <select
-            class="form-select"
-            id="field_operations"
-            data-cy="operation"
-            multiple
-            name="operations"
-            formControlName="operations"
-            [compareWith]="compareOperation"
-          >
-            @for (operationOption of operationsSharedCollection(); track $index) {
-              <option [ngValue]="operationOption">{{ operationOption.id }}</option>
-            }
-          </select>
         </div>
       </div>
 
@@ -64,10 +48,10 @@
           type="submit"
           id="save-entity"
           data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
+          [disabled]="editForm().submitting()"
           class="btn btn-primary"
         >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+          <fa-icon icon="floppy-disk" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
         </button>
       </div>
     </form>

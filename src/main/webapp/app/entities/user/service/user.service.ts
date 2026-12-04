@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
 import { createRequestOption } from 'app/core/request';
+import { entityUrl } from 'app/shared/jhipster/entity-url';
 import { IUser } from '../user.model';
 
 @Service()
@@ -30,7 +31,7 @@ export class UserService extends UsersService {
   protected readonly http = inject(HttpClient);
 
   find(id: number): Observable<IUser> {
-    return this.http.get<IUser>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+    return this.http.get<IUser>(entityUrl(this.resourceUrl, id));
   }
 
   query(req?: any): Observable<HttpResponse<IUser[]>> {

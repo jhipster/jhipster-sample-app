@@ -17,8 +17,8 @@ import { AuthorityService } from '../service/authority.service';
 export class AuthorityDeleteDialog {
   authority?: IAuthority;
 
-  protected readonly authorityService = inject(AuthorityService);
-  protected readonly activeModal = inject(NgbActiveModal);
+  private readonly authorityService = inject(AuthorityService);
+  private readonly activeModal = inject(NgbActiveModal);
 
   cancel(): void {
     this.activeModal.dismiss();

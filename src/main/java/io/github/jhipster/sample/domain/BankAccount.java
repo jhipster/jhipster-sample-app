@@ -137,10 +137,7 @@ public class BankAccount implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof BankAccount)) {
-            return false;
-        }
-        return getId() != null && getId().equals(((BankAccount) o).getId());
+        return o instanceof BankAccount other && getId() != null && getId().equals(other.getId());
     }
 
     @Override

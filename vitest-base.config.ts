@@ -1,8 +1,10 @@
 // Learn more about Vitest configuration options at https://vitest.dev/config/
 
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vitest/config';
 
-import { prepareLanguage } from './build-plugins/i18n-esbuild';
+import { prepareLanguage } from './build-plugins/i18n-esbuild.ts';
 
 const i18nPrefix = '\0i18n/';
 
@@ -25,7 +27,7 @@ export default defineConfig({
   ],
   test: {
     coverage: {
-      reportsDirectory: 'target/test-results',
+      reportsDirectory: fileURLToPath(new URL('./target/test-results/lcov-report', import.meta.url)),
     },
   },
 });

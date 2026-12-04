@@ -17,8 +17,8 @@ import { OperationService } from '../service/operation.service';
 export class OperationDeleteDialog {
   operation?: IOperation;
 
-  protected readonly operationService = inject(OperationService);
-  protected readonly activeModal = inject(NgbActiveModal);
+  private readonly operationService = inject(OperationService);
+  private readonly activeModal = inject(NgbActiveModal);
 
   cancel(): void {
     this.activeModal.dismiss();

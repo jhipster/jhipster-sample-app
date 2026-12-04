@@ -28,6 +28,8 @@ describe('/account/register', () => {
   });
 
   it('requires username', () => {
+    cy.get(usernameRegisterSelector).focus();
+    cy.get(usernameRegisterSelector).blur();
     cy.get(usernameRegisterSelector).should('have.class', classInvalid);
     cy.get(usernameRegisterSelector).type('test');
     cy.get(usernameRegisterSelector).blur();
@@ -35,6 +37,8 @@ describe('/account/register', () => {
   });
 
   it('should not accept invalid email', () => {
+    cy.get(emailRegisterSelector).focus();
+    cy.get(emailRegisterSelector).blur();
     cy.get(emailRegisterSelector).should('have.class', classInvalid);
     cy.get(emailRegisterSelector).type('testtest.fr');
     cy.get(emailRegisterSelector).blur();
@@ -42,6 +46,8 @@ describe('/account/register', () => {
   });
 
   it('requires email in correct format', () => {
+    cy.get(emailRegisterSelector).focus();
+    cy.get(emailRegisterSelector).blur();
     cy.get(emailRegisterSelector).should('have.class', classInvalid);
     cy.get(emailRegisterSelector).type('test@test.fr');
     cy.get(emailRegisterSelector).blur();
@@ -49,6 +55,8 @@ describe('/account/register', () => {
   });
 
   it('requires first password', () => {
+    cy.get(firstPasswordRegisterSelector).focus();
+    cy.get(firstPasswordRegisterSelector).blur();
     cy.get(firstPasswordRegisterSelector).should('have.class', classInvalid);
     cy.get(firstPasswordRegisterSelector).type('test@test.fr');
     cy.get(firstPasswordRegisterSelector).blur();
@@ -56,10 +64,14 @@ describe('/account/register', () => {
   });
 
   it('requires password and confirm password to be same', () => {
+    cy.get(firstPasswordRegisterSelector).focus();
+    cy.get(firstPasswordRegisterSelector).blur();
     cy.get(firstPasswordRegisterSelector).should('have.class', classInvalid);
     cy.get(firstPasswordRegisterSelector).type('test');
     cy.get(firstPasswordRegisterSelector).blur();
     cy.get(firstPasswordRegisterSelector).should('have.class', classValid);
+    cy.get(secondPasswordRegisterSelector).focus();
+    cy.get(secondPasswordRegisterSelector).blur();
     cy.get(secondPasswordRegisterSelector).should('have.class', classInvalid);
     cy.get(secondPasswordRegisterSelector).type('test');
     cy.get(secondPasswordRegisterSelector).blur();
@@ -67,13 +79,18 @@ describe('/account/register', () => {
   });
 
   it('requires password and confirm password have not the same value', () => {
+    cy.get(firstPasswordRegisterSelector).focus();
+    cy.get(firstPasswordRegisterSelector).blur();
     cy.get(firstPasswordRegisterSelector).should('have.class', classInvalid);
     cy.get(firstPasswordRegisterSelector).type('test');
     cy.get(firstPasswordRegisterSelector).blur();
     cy.get(firstPasswordRegisterSelector).should('have.class', classValid);
+    cy.get(secondPasswordRegisterSelector).focus();
+    cy.get(secondPasswordRegisterSelector).blur();
     cy.get(secondPasswordRegisterSelector).should('have.class', classInvalid);
     cy.get(secondPasswordRegisterSelector).type('otherPassword');
-    cy.get(submitRegisterSelector).should('be.disabled');
+    cy.get(secondPasswordRegisterSelector).blur();
+    cy.get(secondPasswordRegisterSelector).should('have.class', classInvalid);
   });
 
   it('register a valid user', () => {
@@ -84,6 +101,6 @@ describe('/account/register', () => {
     cy.get(firstPasswordRegisterSelector).type('jondoe');
     cy.get(secondPasswordRegisterSelector).type('jondoe');
     cy.get(submitRegisterSelector).click();
-    cy.wait('@registerSave').then(({ response }) => expect(response?.statusCode).to.equal(201));
+    cy.wait('@registerSave').its('response.statusCode').should('eq', 201);
   });
 });

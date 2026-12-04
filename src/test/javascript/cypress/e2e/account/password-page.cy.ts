@@ -33,6 +33,8 @@ describe('/account/password', () => {
   });
 
   it('requires current password', () => {
+    cy.get(currentPasswordSelector).focus();
+    cy.get(currentPasswordSelector).blur();
     cy.get(currentPasswordSelector).should('have.class', classInvalid);
     cy.get(currentPasswordSelector).type('wrong-current-password');
     cy.get(currentPasswordSelector).blur();
@@ -40,6 +42,8 @@ describe('/account/password', () => {
   });
 
   it('requires new password', () => {
+    cy.get(newPasswordSelector).focus();
+    cy.get(newPasswordSelector).blur();
     cy.get(newPasswordSelector).should('have.class', classInvalid);
     cy.get(newPasswordSelector).type('jhipster');
     cy.get(newPasswordSelector).blur();
@@ -48,6 +52,8 @@ describe('/account/password', () => {
 
   it('requires confirm new password', () => {
     cy.get(newPasswordSelector).type('jhipster');
+    cy.get(confirmPasswordSelector).focus();
+    cy.get(confirmPasswordSelector).blur();
     cy.get(confirmPasswordSelector).should('have.class', classInvalid);
     cy.get(confirmPasswordSelector).type('jhipster');
     cy.get(confirmPasswordSelector).blur();
@@ -59,7 +65,7 @@ describe('/account/password', () => {
     cy.get(newPasswordSelector).type('jhipster');
     cy.get(confirmPasswordSelector).type('jhipster');
     cy.get(submitPasswordSelector).click();
-    cy.wait('@passwordSave').then(({ response }) => expect(response?.statusCode).to.equal(400));
+    cy.wait('@passwordSave').its('response.statusCode').should('eq', 400);
   });
 
   it('should be able to update password', () => {
@@ -67,6 +73,6 @@ describe('/account/password', () => {
     cy.get(newPasswordSelector).type(password);
     cy.get(confirmPasswordSelector).type(password);
     cy.get(submitPasswordSelector).click();
-    cy.wait('@passwordSave').then(({ response }) => expect(response?.statusCode).to.equal(200));
+    cy.wait('@passwordSave').its('response.statusCode').should('eq', 200);
   });
 });

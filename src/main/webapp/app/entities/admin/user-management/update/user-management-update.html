@@ -1,28 +1,29 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+    <form name="editForm" [formRoot]="editForm">
       <h2 id="jhi-user-management-heading" data-cy="UserManagementCreateUpdateHeading" jhiTranslate="userManagement.home.createOrEditLabel">
         Create or edit a user
       </h2>
 
       <div>
-        <jhi-alert-error />
+        <jhi-alert-error [formFields]="serverErrorFields" />
 
-        @let loginRef = editForm.get('login')!;
+        @let loginRef = editForm.login();
         <div class="mb-3">
           <label class="form-label" for="field_login" jhiTranslate="userManagement.login">Login</label>
-          <input type="text" class="form-control" name="login" id="field_login" data-cy="login" formControlName="login" />
-          @if (loginRef.invalid && (loginRef.dirty || loginRef.touched)) {
+          <input type="text" class="form-control" id="field_login" data-cy="login" [formField]="editForm.login" />
+          <jhi-server-error [field]="editForm.login" />
+          @if (loginRef.invalid() && (loginRef.dirty() || loginRef.touched())) {
             <div>
-              @if (loginRef.errors?.required) {
+              @if (loginRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
-              @if (loginRef.errors?.maxlength) {
+              @if (loginRef.getError('maxLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }"
                   >This field cannot be longer than 50 characters.</small
                 >
               }
-              @if (loginRef.errors?.pattern) {
+              @if (loginRef.getError('pattern')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.patternLogin"
                   >This field can only contain letters, digits and e-mail addresses.</small
                 >
@@ -31,13 +32,14 @@
           }
         </div>
 
-        @let firstNameRef = editForm.get('firstName')!;
+        @let firstNameRef = editForm.firstName();
         <div class="mb-3">
           <label class="form-label" for="field_firstName" jhiTranslate="userManagement.firstName">First name</label>
-          <input type="text" class="form-control" name="firstName" id="field_firstName" data-cy="firstName" formControlName="firstName" />
-          @if (firstNameRef.invalid && (firstNameRef.dirty || firstNameRef.touched)) {
+          <input type="text" class="form-control" id="field_firstName" data-cy="firstName" [formField]="editForm.firstName" />
+          <jhi-server-error [field]="editForm.firstName" />
+          @if (firstNameRef.invalid() && (firstNameRef.dirty() || firstNameRef.touched())) {
             <div>
-              @if (firstNameRef.errors?.maxlength) {
+              @if (firstNameRef.getError('maxLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }"
                   >This field cannot be longer than 50 characters.</small
                 >
@@ -46,13 +48,14 @@
           }
         </div>
 
-        @let lastNameRef = editForm.get('lastName')!;
+        @let lastNameRef = editForm.lastName();
         <div class="mb-3">
           <label class="form-label" for="field_lastName" jhiTranslate="userManagement.lastName">Last name</label>
-          <input type="text" class="form-control" name="lastName" id="field_lastName" data-cy="lastName" formControlName="lastName" />
-          @if (lastNameRef.invalid && (lastNameRef.dirty || lastNameRef.touched)) {
+          <input type="text" class="form-control" id="field_lastName" data-cy="lastName" [formField]="editForm.lastName" />
+          <jhi-server-error [field]="editForm.lastName" />
+          @if (lastNameRef.invalid() && (lastNameRef.dirty() || lastNameRef.touched())) {
             <div>
-              @if (lastNameRef.errors?.maxlength) {
+              @if (lastNameRef.getError('maxLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '50' }"
                   >This field cannot be longer than 50 characters.</small
                 >
@@ -61,58 +64,59 @@
           }
         </div>
 
-        @let emailRef = editForm.get('email')!;
+        @let emailRef = editForm.email();
         <div class="mb-3">
           <label class="form-label" for="field_email" jhiTranslate="userManagement.email">Email</label>
-          <input type="text" class="form-control" name="email" id="field_email" data-cy="email" formControlName="email" />
-          @if (emailRef.invalid && (emailRef.dirty || emailRef.touched)) {
+          <input type="text" class="form-control" id="field_email" data-cy="email" [formField]="editForm.email" />
+          <jhi-server-error [field]="editForm.email" />
+          @if (emailRef.invalid() && (emailRef.dirty() || emailRef.touched())) {
             <div>
-              @if (emailRef.errors?.required) {
+              @if (emailRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
-              @if (emailRef.errors?.minlength) {
+              @if (emailRef.getError('minLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '5' }"
                   >This field is required to be at least 5 characters.</small
                 >
               }
-              @if (emailRef.errors?.maxlength) {
+              @if (emailRef.getError('maxLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '191' }"
                   >This field cannot be longer than 191 characters.</small
                 >
               }
-              @if (emailRef.errors?.email) {
+              @if (emailRef.getError('email')) {
                 <small class="form-text text-danger" jhiTranslate="global.messages.validate.email.invalid">Your email is invalid.</small>
               }
             </div>
           }
         </div>
 
-        @if (editForm.controls.activated.value !== null) {
+        @if (editForm.activated().value() !== null) {
           <div class="mb-3 form-check">
-            <input
-              type="checkbox"
-              class="form-check-input"
-              name="activated"
-              id="field_activated"
-              data-cy="activated"
-              formControlName="activated"
-            />
+            <input type="checkbox" class="form-check-input" id="field_activated" data-cy="activated" [formField]="editForm.activated" />
             <label class="form-check-label" for="field_activated" jhiTranslate="userManagement.activated">Activated</label>
+            <jhi-server-error [field]="editForm.activated" />
           </div>
         }
 
-        @let langKeyRef = editForm.get('langKey')!;
+        @let langKeyRef = editForm.langKey();
         <div class="mb-3">
           <label class="form-label" for="field_langKey" jhiTranslate="userManagement.langKey">Language</label>
-          <select class="form-select" name="langKey" formControlName="langKey" id="field_langKey" data-cy="langKey">
-            <option [ngValue]="null"></option>
+          <select class="form-select" [formField]="editForm.langKey" id="field_langKey" data-cy="langKey">
+            <option value=""></option>
             @for (langKey of langKeyValues; track $index) {
               <option [value]="langKey">{{ langKey | findLanguageFromKey }}</option>
             }
           </select>
-          @if (langKeyRef.invalid && (langKeyRef.dirty || langKeyRef.touched)) {
+          <jhi-server-error [field]="editForm.langKey" />
+          @if (langKeyRef.invalid() && (langKeyRef.dirty() || langKeyRef.touched())) {
             <div>
-              @if (langKeyRef.errors?.maxlength) {
+              @if (langKeyRef.getError('minLength')) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.minlength" [translateValues]="{ min: '2' }"
+                  >This field is required to be at least 2 characters.</small
+                >
+              }
+              @if (langKeyRef.getError('maxLength')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.maxlength" [translateValues]="{ max: '10' }"
                   >This field cannot be longer than 10 characters.</small
                 >
@@ -123,12 +127,13 @@
 
         <div class="mb-3">
           <label class="form-label" for="field_authority" jhiTranslate="userManagement.profiles">Profiles</label>
-          <select class="form-select" id="field_authority" multiple name="authority" formControlName="authorities">
+          <select class="form-select" id="field_authority" multiple [formField]="editForm.authorities" [jhiSelectOptions]="authorities()">
             @for (authority of authorities(); track $index) {
-              <option [value]="authority">{{ authority }}</option>
+              <option [value]="$index">{{ authority }}</option>
             }
           </select>
         </div>
+        <jhi-server-error [field]="editForm.authorities" />
       </div>
 
       <div>
@@ -140,10 +145,10 @@
           type="submit"
           id="save-entity"
           data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
+          [disabled]="editForm().submitting()"
           class="btn btn-primary"
         >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+          <fa-icon icon="floppy-disk" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
         </button>
       </div>
     </form>

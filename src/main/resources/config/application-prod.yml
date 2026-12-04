@@ -85,7 +85,7 @@ jhipster:
       timeToLiveInDays: 1461
   cache: # Cache configuration
     ehcache: # Ehcache configuration
-      time-to-live-seconds: 3600 # By default objects stay 1 hour in the cache
+      time-to-live-seconds: 3600 # By default, objects stay 1 hour in the cache
       max-entries: 1000 # Number of objects in each cache entry
   security:
     authentication:
@@ -96,7 +96,7 @@ jhipster:
   mail: # specific JHipster mail property, for standard properties see MailProperties
     base-url: http://my-server-url-to-change # Modify according to your server's URL
   logging:
-    use-json-format: false # By default, logs are not in Json format
+    use-json-format: false # By default, logs are not in JSON format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration
       enabled: false
       host: localhost

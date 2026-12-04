@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
 import { createRequestOption } from 'app/core/request';
+import { entityUrl } from 'app/shared/jhipster/entity-url';
 import { IAuthority, NewAuthority } from '../authority.model';
 
 @Service()
@@ -36,7 +37,7 @@ export class AuthorityService extends AuthoritiesService {
   }
 
   find(name: string): Observable<IAuthority> {
-    return this.http.get<IAuthority>(`${this.resourceUrl}/${encodeURIComponent(name)}`);
+    return this.http.get<IAuthority>(entityUrl(this.resourceUrl, name));
   }
 
   query(req?: any): Observable<HttpResponse<IAuthority[]>> {
@@ -45,7 +46,7 @@ export class AuthorityService extends AuthoritiesService {
   }
 
   delete(name: string): Observable<undefined> {
-    return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(name)}`);
+    return this.http.delete<undefined>(entityUrl(this.resourceUrl, name));
   }
 
   getAuthorityIdentifier(authority: Pick<IAuthority, 'name'>): string {

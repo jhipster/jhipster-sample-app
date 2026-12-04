@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { ILabel } from '../label.model';
 import { sampleWithFullData, sampleWithNewData, sampleWithPartialData, sampleWithRequiredData } from '../label.test-samples';
 
-import { LabelService } from './label.service';
+import { LabelService, LabelsService } from './label.service';
 
 const requireRestSample: ILabel = {
   ...sampleWithRequiredData,
@@ -30,7 +30,7 @@ describe('Label Service', () => {
       const returnedFromService = { ...requireRestSample };
       const expected = { ...sampleWithRequiredData };
 
-      service.find(123).subscribe(resp => (expectedResult = resp));
+      service.find(4199).subscribe(resp => (expectedResult = resp));
 
       const req = httpMock.expectOne({ method: 'GET' });
       req.flush(returnedFromService);
@@ -61,18 +61,6 @@ describe('Label Service', () => {
       expect(expectedResult).toMatchObject(expected);
     });
 
-    it('should partial update a Label', () => {
-      const patchObject = { ...sampleWithPartialData };
-      const returnedFromService = { ...requireRestSample };
-      const expected = { ...sampleWithRequiredData };
-
-      service.partialUpdate(patchObject).subscribe(resp => (expectedResult = resp));
-
-      const req = httpMock.expectOne({ method: 'PATCH' });
-      req.flush(returnedFromService);
-      expect(expectedResult).toMatchObject(expected);
-    });
-
     it('should return a list of Label', () => {
       const returnedFromService = { ...requireRestSample };
 
@@ -86,7 +74,7 @@ describe('Label Service', () => {
     });
 
     it('should delete a Label', () => {
-      service.delete(123).subscribe();
+      service.delete(4199).subscribe();
 
       const requests = httpMock.match({ method: 'DELETE' });
       expect(requests).toHaveLength(1);
@@ -187,6 +175,21 @@ describe('Label Service', () => {
 
         expect(compareResult1).toEqual(true);
         expect(compareResult2).toEqual(true);
+      });
+    });
+  });
+
+  describe('LabelsService', () => {
+    it('should list the labels of the params', async () => {
+      const labelsService = TestBed.inject(LabelsService);
+      labelsService.labelsParams.set({ page: 0 });
+      TestBed.tick();
+
+      httpMock.expectOne({ method: 'GET' }).flush([requireRestSample]);
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(labelsService.labels()).toMatchObject([sampleWithRequiredData]);
       });
     });
   });

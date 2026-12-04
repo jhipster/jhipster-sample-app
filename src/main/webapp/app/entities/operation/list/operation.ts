@@ -1,5 +1,5 @@
 import { HttpHeaders } from '@angular/common/http';
-import { Component, WritableSignal, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, WritableSignal, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Data, ParamMap, Router, RouterLink } from '@angular/router';
 
@@ -34,7 +34,10 @@ import { OperationService } from '../service/operation.service';
   ],
 })
 export class Operation {
-  readonly operations = signal<IOperation[]>([]);
+  readonly operations = linkedSignal<IOperation[], IOperation[]>({
+    source: () => this.operationService.operations(),
+    computation: (operations, previous) => this.fillComponentAttributesFromResponseBody([...operations], previous?.value ?? []),
+  });
 
   sortState = sortStateSignal({});
 
@@ -44,19 +47,19 @@ export class Operation {
   readonly isFirstFetch = computed(() => Object.keys(this.links()).length === 0);
 
   readonly router = inject(Router);
-  protected readonly operationService = inject(OperationService);
+  private readonly operationService = inject(OperationService);
   // eslint-disable-next-line @typescript-eslint/member-ordering
   readonly isLoading = this.operationService.operationsResource.isLoading;
-  protected readonly activatedRoute = inject(ActivatedRoute);
-  protected readonly activatedRouteState = toSignal(
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly activatedRouteState = toSignal(
     combineLatest([this.activatedRoute.queryParamMap, this.activatedRoute.data]).pipe(
       map(([queryParamMap, data]) => ({ queryParamMap, data })),
     ),
     { initialValue: { queryParamMap: this.activatedRoute.snapshot.queryParamMap, data: this.activatedRoute.snapshot.data } },
   );
-  protected readonly sortService = inject(SortService);
-  protected parseLinks = inject(ParseLinks);
-  protected modalService = inject(NgbModal);
+  private readonly sortService = inject(SortService);
+  private readonly parseLinks = inject(ParseLinks);
+  private readonly modalService = inject(NgbModal);
 
   constructor() {
     effect(() => {
@@ -64,11 +67,6 @@ export class Operation {
       if (headers) {
         this.fillComponentAttributesFromResponseHeader(headers);
       }
-    });
-    effect(() => {
-      this.operations.update(operations =>
-        this.fillComponentAttributesFromResponseBody([...this.operationService.operations()], operations),
-      );
     });
     effect(() => {
       const activatedRouteState = this.activatedRouteState();
@@ -109,14 +107,15 @@ export class Operation {
   }
 
   navigateToWithComponentValues(event: SortState): void {
+    // A new sort shows its first page.
     this.handleNavigation(event);
   }
 
-  protected fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
+  private fillComponentAttributeFromRoute(params: ParamMap, data: Data): void {
     this.sortState.set(this.sortService.parseSortParam(params.get(SORT) ?? data[DEFAULT_SORT_DATA]));
   }
 
-  protected fillComponentAttributesFromResponseBody(data: IOperation[], currentValue: IOperation[]): IOperation[] {
+  private fillComponentAttributesFromResponseBody(data: IOperation[], currentValue: IOperation[]): IOperation[] {
     const operationsNew = [...currentValue];
     for (const d of data) {
       if (!operationsNew.some(op => op.id === d.id)) {
@@ -126,7 +125,7 @@ export class Operation {
     return operationsNew;
   }
 
-  protected fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
+  private fillComponentAttributesFromResponseHeader(headers: HttpHeaders): void {
     const linkHeader = headers.get('link');
     if (linkHeader) {
       this.links.set(this.parseLinks.parseAll(linkHeader));
@@ -135,7 +134,7 @@ export class Operation {
     }
   }
 
-  protected queryBackend(): void {
+  private queryBackend(): void {
     const queryObject: any = {
       size: this.itemsPerPage(),
       eagerload: true,
@@ -149,14 +148,14 @@ export class Operation {
     this.operationService.operationsParams.set(queryObject);
   }
 
-  protected handleNavigation(sortState: SortState): void {
+  private handleNavigation(sortState: SortState): void {
     this.links.set({});
 
     const queryParamsObj = {
       sort: this.sortService.buildSortParam(sortState),
     };
 
-    this.router.navigate(['./'], {
+    void this.router.navigate(['./'], {
       relativeTo: this.activatedRoute,
       queryParams: queryParamsObj,
     });

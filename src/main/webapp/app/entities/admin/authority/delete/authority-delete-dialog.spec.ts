@@ -31,10 +31,10 @@ describe('Authority Management Delete Component', () => {
       vi.spyOn(mockActiveModal, 'close');
 
       // WHEN
-      comp.confirmDelete('ABC');
+      comp.confirmDelete('572a7ecc-bf76-43f4-8026-46b42fba586d');
 
       // THEN
-      expect(service.delete).toHaveBeenCalledWith('ABC');
+      expect(service.delete).toHaveBeenCalledWith('572a7ecc-bf76-43f4-8026-46b42fba586d');
       expect(mockActiveModal.close).toHaveBeenCalledWith('deleted');
     });
   });

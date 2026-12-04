@@ -4,7 +4,6 @@ import io.github.jhipster.sample.domain.Authority;
 import io.github.jhipster.sample.repository.AuthorityRepository;
 import io.github.jhipster.sample.web.rest.errors.BadRequestAlertException;
 import jakarta.validation.Valid;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
@@ -50,11 +50,17 @@ public class AuthorityResource {
     @PreAuthorize("hasAnyAuthority('ROLE_ADMIN')")
     public ResponseEntity<Authority> createAuthority(@Valid @RequestBody Authority authority) throws URISyntaxException {
         LOG.debug("REST request to save Authority : {}", authority);
+        if (authority.getName() == null) {
+            throw BadRequestAlertException.idnull(ENTITY_NAME);
+        }
+        if (!isPathSegment(authority.getName())) {
+            throw BadRequestAlertException.idinvalid(ENTITY_NAME);
+        }
         if (authorityRepository.existsById(authority.getName())) {
-            throw new BadRequestAlertException("authority already exists", ENTITY_NAME, "idexists");
+            throw BadRequestAlertException.idexists(ENTITY_NAME);
         }
         authority = authorityRepository.save(authority);
-        return ResponseEntity.created(new URI("/api/authorities/" + authority.getName()))
+        return ResponseEntity.created(UriComponentsBuilder.fromPath("/api/authorities/{name}").build(authority.getName()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, authority.getName()))
             .body(authority);
     }
@@ -99,5 +105,21 @@ public class AuthorityResource {
         return ResponseEntity.noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id))
             .build();
+    }
+
+    /**
+     * Whether an id can be the segment of the url of the entity: the server rejects an url with an encoded slash,
+     * backslash, percent sign, semicolon or control character, and an empty, {@code .} or {@code ..} segment.
+     *
+     * @param value the id.
+     * @return {@code true} if the id can be a segment of the url.
+     */
+    private static boolean isPathSegment(String value) {
+        return (
+            !value.isEmpty() &&
+            !".".equals(value) &&
+            !"..".equals(value) &&
+            value.chars().noneMatch(c -> c == '/' || c == '\\' || c == '%' || c == ';' || Character.isISOControl(c))
+        );
     }
 }

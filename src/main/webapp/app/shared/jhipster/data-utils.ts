@@ -10,7 +10,10 @@ export const paddingSize = (value: string): number => {
   return 0;
 };
 
-const size = (value: string): number => (value.length / 4) * 3 - paddingSize(value);
+/**
+ * The size in bytes of a base64 value.
+ */
+export const byteLength = (value: string): number => (value.length / 4) * 3 - paddingSize(value);
 
 export const toBase64 = (file: File, callback: (base64Data: string) => void): void => {
   const fileReader: FileReader = new FileReader();
@@ -48,12 +51,7 @@ export const toOpenableContentType = (contentType: string | null | undefined, bl
 };
 
 export const openFile = (data: string, contentType: string | null | undefined, blobType: BlobType = 'any'): void => {
-  const byteCharacters = atob(data);
-  const byteNumbers = new Array(byteCharacters.length);
-  for (let i = 0; i < byteCharacters.length; i++) {
-    byteNumbers[i] = byteCharacters.codePointAt(i);
-  }
-  const byteArray = new Uint8Array(byteNumbers);
+  const byteArray = Uint8Array.from(atob(data), c => c.codePointAt(0) ?? 0);
   const blob = new Blob([byteArray], {
     type: toOpenableContentType(contentType, blobType),
   });
@@ -64,4 +62,4 @@ export const openFile = (data: string, contentType: string | null | undefined, b
   }
 };
 
-export const byteSize = (base64String: string): string => formatAsBytes(size(base64String));
+export const byteSize = (base64String: string): string => formatAsBytes(byteLength(base64String));

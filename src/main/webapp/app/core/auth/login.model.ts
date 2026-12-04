@@ -1,7 +1,5 @@
-export class Login {
-  constructor(
-    public username: string,
-    public password: string,
-    public rememberMe: boolean,
-  ) {}
+export interface Login {
+  username: string;
+  password: string;
+  rememberMe: boolean;
 }

@@ -1,11 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { IBankAccount } from '../bank-account.model';
 import { sampleWithFullData, sampleWithNewData, sampleWithPartialData, sampleWithRequiredData } from '../bank-account.test-samples';
 
-import { BankAccountService } from './bank-account.service';
+import { BankAccountService, BankAccountsService } from './bank-account.service';
 
 const requireRestSample: IBankAccount = {
   ...sampleWithRequiredData,
@@ -30,7 +30,7 @@ describe('BankAccount Service', () => {
       const returnedFromService = { ...requireRestSample };
       const expected = { ...sampleWithRequiredData };
 
-      service.find(123).subscribe(resp => (expectedResult = resp));
+      service.find(22720).subscribe(resp => (expectedResult = resp));
 
       const req = httpMock.expectOne({ method: 'GET' });
       req.flush(returnedFromService);
@@ -61,18 +61,6 @@ describe('BankAccount Service', () => {
       expect(expectedResult).toMatchObject(expected);
     });
 
-    it('should partial update a BankAccount', () => {
-      const patchObject = { ...sampleWithPartialData };
-      const returnedFromService = { ...requireRestSample };
-      const expected = { ...sampleWithRequiredData };
-
-      service.partialUpdate(patchObject).subscribe(resp => (expectedResult = resp));
-
-      const req = httpMock.expectOne({ method: 'PATCH' });
-      req.flush(returnedFromService);
-      expect(expectedResult).toMatchObject(expected);
-    });
-
     it('should return a list of BankAccount', () => {
       const returnedFromService = { ...requireRestSample };
 
@@ -86,7 +74,7 @@ describe('BankAccount Service', () => {
     });
 
     it('should delete a BankAccount', () => {
-      service.delete(123).subscribe();
+      service.delete(22720).subscribe();
 
       const requests = httpMock.match({ method: 'DELETE' });
       expect(requests).toHaveLength(1);
@@ -187,6 +175,21 @@ describe('BankAccount Service', () => {
 
         expect(compareResult1).toEqual(true);
         expect(compareResult2).toEqual(true);
+      });
+    });
+  });
+
+  describe('BankAccountsService', () => {
+    it('should list the bankAccounts of the params', async () => {
+      const bankAccountsService = TestBed.inject(BankAccountsService);
+      bankAccountsService.bankAccountsParams.set({ page: 0 });
+      TestBed.tick();
+
+      httpMock.expectOne({ method: 'GET' }).flush([requireRestSample]);
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(bankAccountsService.bankAccounts()).toMatchObject([sampleWithRequiredData]);
       });
     });
   });

@@ -1,15 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { IOperation } from '../operation.model';
 import { sampleWithFullData, sampleWithNewData, sampleWithPartialData, sampleWithRequiredData } from '../operation.test-samples';
 
-import { OperationService, RestOperation } from './operation.service';
+import { OperationService, OperationsService } from './operation.service';
 
-const requireRestSample: RestOperation = {
+const requireRestSample: IOperation = {
   ...sampleWithRequiredData,
-  date: sampleWithRequiredData.date?.toJSON(),
 };
 
 describe('Operation Service', () => {
@@ -31,7 +30,7 @@ describe('Operation Service', () => {
       const returnedFromService = { ...requireRestSample };
       const expected = { ...sampleWithRequiredData };
 
-      service.find(123).subscribe(resp => (expectedResult = resp));
+      service.find(13822).subscribe(resp => (expectedResult = resp));
 
       const req = httpMock.expectOne({ method: 'GET' });
       req.flush(returnedFromService);
@@ -62,18 +61,6 @@ describe('Operation Service', () => {
       expect(expectedResult).toMatchObject(expected);
     });
 
-    it('should partial update a Operation', () => {
-      const patchObject = { ...sampleWithPartialData };
-      const returnedFromService = { ...requireRestSample };
-      const expected = { ...sampleWithRequiredData };
-
-      service.partialUpdate(patchObject).subscribe(resp => (expectedResult = resp));
-
-      const req = httpMock.expectOne({ method: 'PATCH' });
-      req.flush(returnedFromService);
-      expect(expectedResult).toMatchObject(expected);
-    });
-
     it('should return a list of Operation', () => {
       const returnedFromService = { ...requireRestSample };
 
@@ -87,7 +74,7 @@ describe('Operation Service', () => {
     });
 
     it('should delete a Operation', () => {
-      service.delete(123).subscribe();
+      service.delete(13822).subscribe();
 
       const requests = httpMock.match({ method: 'DELETE' });
       expect(requests).toHaveLength(1);
@@ -188,6 +175,21 @@ describe('Operation Service', () => {
 
         expect(compareResult1).toEqual(true);
         expect(compareResult2).toEqual(true);
+      });
+    });
+  });
+
+  describe('OperationsService', () => {
+    it('should list the operations of the params', async () => {
+      const operationsService = TestBed.inject(OperationsService);
+      operationsService.operationsParams.set({ page: 0 });
+      TestBed.tick();
+
+      httpMock.expectOne({ method: 'GET' }).flush([requireRestSample]);
+
+      await vi.waitFor(() => {
+        TestBed.tick();
+        expect(operationsService.operations()).toMatchObject([sampleWithRequiredData]);
       });
     });
   });

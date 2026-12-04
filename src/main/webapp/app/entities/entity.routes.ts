@@ -2,16 +2,6 @@ import { Routes } from '@angular/router';
 
 const routes: Routes = [
   {
-    path: 'user-management',
-    title: 'userManagement.home.title',
-    loadChildren: () => import('./admin/user-management/user-management.routes'),
-  },
-  {
-    path: 'authority',
-    title: 'jhipsterSampleApplicationApp.adminAuthority.home.title',
-    loadChildren: () => import('./admin/authority/authority.routes'),
-  },
-  {
     path: 'bank-account',
     title: 'jhipsterSampleApplicationApp.bankAccount.home.title',
     loadChildren: () => import('./bank-account/bank-account.routes'),

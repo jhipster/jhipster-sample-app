@@ -28,14 +28,17 @@ describe('forgot your password', () => {
   });
 
   it('requires email', () => {
+    cy.get(emailResetPasswordSelector).focus();
+    cy.get(emailResetPasswordSelector).blur();
     cy.get(emailResetPasswordSelector).should('have.class', classInvalid);
     cy.get(emailResetPasswordSelector).type('user@gmail.com');
+    cy.get(emailResetPasswordSelector).blur();
     cy.get(emailResetPasswordSelector).should('have.class', classValid);
   });
 
   it('should be able to init reset password', () => {
     cy.get(emailResetPasswordSelector).type('user@gmail.com');
     cy.get(submitInitResetPasswordSelector).click();
-    cy.wait('@initResetPassword').then(({ response }) => expect(response?.statusCode).to.equal(200));
+    cy.wait('@initResetPassword').its('response.statusCode').should('eq', 200);
   });
 });

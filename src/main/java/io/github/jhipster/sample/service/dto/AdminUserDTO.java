@@ -31,8 +31,9 @@ public class AdminUserDTO implements Serializable {
     @Size(max = 50)
     private String lastName;
 
+    @NotNull
     @Email
-    @Size(min = 5, max = 254)
+    @Size(min = 5, max = 191)
     private String email;
 
     @Size(max = 256)

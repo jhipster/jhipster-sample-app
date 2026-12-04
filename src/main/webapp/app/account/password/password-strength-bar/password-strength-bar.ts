@@ -1,4 +1,4 @@
-import { Component, ElementRef, Renderer2, effect, inject, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { TranslateDirective } from 'app/shared/language';
 
@@ -11,31 +11,13 @@ import { TranslateDirective } from 'app/shared/language';
 export default class PasswordStrengthBar {
   readonly passwordToCheck = input('');
 
-  colors = ['#F00', '#F90', '#FF0', '#9F0', '#0F0'];
+  readonly colors = ['#F00', '#F90', '#FF0', '#9F0', '#0F0'];
 
-  private readonly renderer = inject(Renderer2);
-  private readonly elementRef = inject(ElementRef);
-
-  constructor() {
-    effect(() => {
-      const password = this.passwordToCheck();
-      if (password) {
-        const c = this.getColor(this.measureStrength(password));
-        const element = this.elementRef.nativeElement;
-        if (element.className) {
-          this.renderer.removeClass(element, element.className);
-        }
-        const lis = element.getElementsByTagName('li');
-        for (let i = 0; i < lis.length; i++) {
-          if (i < c.idx) {
-            this.renderer.setStyle(lis[i], 'backgroundColor', c.color);
-          } else {
-            this.renderer.setStyle(lis[i], 'backgroundColor', '#DDD');
-          }
-        }
-      }
-    });
-  }
+  readonly pointColors = computed(() => {
+    const password = this.passwordToCheck();
+    const { idx, color } = password ? this.getColor(this.measureStrength(password)) : { idx: 0, color: '' };
+    return this.colors.map((_, i) => (i < idx ? color : '#DDD'));
+  });
 
   measureStrength(p: string): number {
     let force = 0;

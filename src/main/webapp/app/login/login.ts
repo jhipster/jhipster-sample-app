@@ -1,28 +1,38 @@
 import { AfterViewInit, Component, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField, FormRoot, form, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
+import { firstValueFrom } from 'rxjs';
 
 import { AccountService } from 'app/core/auth';
-import { LoginService } from 'app/login/login.service';
 import { TranslateDirective } from 'app/shared/language';
+
+import { LoginService } from './login.service';
 
 @Component({
   selector: 'jhi-login',
-  imports: [TranslateDirective, TranslatePipe, ReactiveFormsModule, RouterLink],
+  imports: [TranslateDirective, TranslatePipe, FormField, FormRoot, RouterLink],
   templateUrl: './login.html',
 })
 export default class Login implements OnInit, AfterViewInit {
   readonly username = viewChild.required<ElementRef>('username');
 
   readonly authenticationError = signal(false);
+  // A session that expired leaves for the login, which tells it.
+  readonly sessionExpired = signal(inject(Router).currentNavigation()?.extras.state?.sessionExpired === true);
 
-  loginForm = new FormGroup({
-    username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    rememberMe: new FormControl(false, { nonNullable: true, validators: [Validators.required] }),
-  });
+  readonly loginModel = signal({ username: '', password: '', rememberMe: false });
+
+  readonly loginForm = form(
+    this.loginModel,
+    path => {
+      required(path.username);
+      required(path.password);
+    },
+    // A submit marks the fields as touched and sends nothing while the form is invalid.
+    { submission: { action: () => this.login() } },
+  );
 
   private readonly accountService = inject(AccountService);
   private readonly loginService = inject(LoginService);
@@ -32,7 +42,7 @@ export default class Login implements OnInit, AfterViewInit {
     // if already authenticated then navigate to home page
     this.accountService.identity().subscribe(() => {
       if (this.accountService.isAuthenticated()) {
-        this.router.navigate(['']);
+        void this.router.navigate(['']);
       }
     });
   }
@@ -41,16 +51,16 @@ export default class Login implements OnInit, AfterViewInit {
     this.username().nativeElement.focus();
   }
 
-  login(): void {
-    this.loginService.login(this.loginForm.getRawValue()).subscribe({
-      next: () => {
-        this.authenticationError.set(false);
-        if (!this.router.currentNavigation()) {
-          // There were no routing during login (eg from navigationToStoredUrl)
-          this.router.navigate(['']);
-        }
-      },
-      error: () => this.authenticationError.set(true),
-    });
+  async login(): Promise<void> {
+    try {
+      await firstValueFrom(this.loginService.login(this.loginModel()));
+      this.authenticationError.set(false);
+      if (!this.router.currentNavigation()) {
+        // There were no routing during login (e.g. from navigationToStoredUrl)
+        void this.router.navigate(['']);
+      }
+    } catch {
+      this.authenticationError.set(true);
+    }
   }
 }

@@ -1,4 +1,6 @@
 import {
+  classInvalid,
+  classValid,
   errorLoginSelector,
   passwordLoginSelector,
   submitLoginSelector,
@@ -19,6 +21,9 @@ describe('login page', () => {
   beforeEach(() => {
     cy.visit('');
     cy.clickOnLoginItem();
+    // The login page moves focus to the username field once it renders;
+    // typing before that lands part of the input in the wrong field.
+    cy.get(usernameLoginSelector).should('have.focus');
   });
 
   beforeEach(() => {
@@ -37,7 +42,8 @@ describe('login page', () => {
   it('requires username', () => {
     cy.get(passwordLoginSelector).should('be.visible').type('a-password');
     cy.get(submitLoginSelector).click();
-    cy.wait('@authenticate').then(({ response }) => expect(response?.statusCode).to.equal(400));
+    cy.get(usernameLoginSelector).should('have.class', classInvalid);
+    cy.get(passwordLoginSelector).should('have.class', classValid);
     // login page should stay open when login fails
     cy.get(titleLoginSelector).should('be.visible');
   });
@@ -45,15 +51,17 @@ describe('login page', () => {
   it('requires password', () => {
     cy.get(usernameLoginSelector).should('be.visible').type('a-login');
     cy.get(submitLoginSelector).click();
-    cy.wait('@authenticate').then(({ response }) => expect(response?.statusCode).to.equal(400));
-    cy.get(errorLoginSelector).should('be.visible');
+    cy.get(passwordLoginSelector).should('have.class', classInvalid);
+    cy.get(usernameLoginSelector).should('have.class', classValid);
+    // login page should stay open when login fails
+    cy.get(titleLoginSelector).should('be.visible');
   });
 
   it('errors when password is incorrect', () => {
     cy.get(usernameLoginSelector).should('be.visible').type(username);
     cy.get(passwordLoginSelector).should('be.visible').type('bad-password');
     cy.get(submitLoginSelector).click();
-    cy.wait('@authenticate').then(({ response }) => expect(response?.statusCode).to.equal(401));
+    cy.wait('@authenticate').its('response.statusCode').should('eq', 401);
     cy.get(errorLoginSelector).should('be.visible');
   });
 
@@ -61,7 +69,7 @@ describe('login page', () => {
     cy.get(usernameLoginSelector).should('be.visible').type(username);
     cy.get(passwordLoginSelector).should('be.visible').type(password);
     cy.get(submitLoginSelector).click();
-    cy.wait('@authenticate').then(({ response }) => expect(response?.statusCode).to.equal(200));
+    cy.wait('@authenticate').its('response.statusCode').should('eq', 200);
     cy.hash().should('eq', '');
   });
 });

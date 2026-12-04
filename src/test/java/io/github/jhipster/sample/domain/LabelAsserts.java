@@ -57,8 +57,6 @@ public class LabelAsserts {
      * @param actual the actual entity
      */
     public static void assertLabelUpdatableRelationshipsEquals(Label expected, Label actual) {
-        assertThat(actual)
-            .as("Verify Label relationships")
-            .satisfies(a -> assertThat(a.getOperations()).as("check operations").isEqualTo(expected.getOperations()));
+        // empty method
     }
 }

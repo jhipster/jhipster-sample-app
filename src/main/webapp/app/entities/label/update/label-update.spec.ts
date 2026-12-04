@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { submit } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 
 import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, from, of } from 'rxjs';
 
-import { IOperation } from 'app/entities/operation/operation.model';
-import { OperationService } from 'app/entities/operation/service/operation.service';
 import { ILabel } from '../label.model';
+import { sampleWithRequiredData } from '../label.test-samples';
 import { LabelService } from '../service/label.service';
 
 import { LabelFormService } from './label-form.service';
@@ -21,7 +21,6 @@ describe('Label Management Update Component', () => {
   let activatedRoute: ActivatedRoute;
   let labelFormService: LabelFormService;
   let labelService: LabelService;
-  let operationService: OperationService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,48 +40,49 @@ describe('Label Management Update Component', () => {
     activatedRoute = TestBed.inject(ActivatedRoute);
     labelFormService = TestBed.inject(LabelFormService);
     labelService = TestBed.inject(LabelService);
-    operationService = TestBed.inject(OperationService);
 
     comp = fixture.componentInstance;
   });
 
   describe('ngOnInit', () => {
-    it('should call Operation query and add missing value', () => {
-      const label: ILabel = { id: 7351 };
-      const operations: IOperation[] = [{ id: 13822 }];
-      label.operations = operations;
-
-      const operationCollection: IOperation[] = [{ id: 13822 }];
-      vi.spyOn(operationService, 'query').mockReturnValue(of(new HttpResponse({ body: operationCollection })));
-      const additionalOperations = [...operations];
-      const expectedCollection: IOperation[] = [...additionalOperations, ...operationCollection];
-      vi.spyOn(operationService, 'addOperationToCollectionIfMissing').mockReturnValue(expectedCollection);
-
-      activatedRoute.data = of({ label });
-      comp.ngOnInit();
-
-      expect(operationService.query).toHaveBeenCalled();
-      expect(operationService.addOperationToCollectionIfMissing).toHaveBeenCalledWith(
-        operationCollection,
-        ...additionalOperations.map(i => expect.objectContaining(i) as typeof i),
-      );
-      expect(comp.operationsSharedCollection()).toEqual(expectedCollection);
-    });
-
     it('should update editForm', () => {
       const label: ILabel = { id: 7351 };
-      const operation: IOperation = { id: 13822 };
-      label.operations = [operation];
 
       activatedRoute.data = of({ label });
       comp.ngOnInit();
 
-      expect(comp.operationsSharedCollection()).toContainEqual(operation);
       expect(comp.label).toEqual(label);
     });
   });
 
   describe('save', () => {
+    it('should mark the fields of an invalid form instead of saving it', async () => {
+      // GIVEN
+      vi.spyOn(comp, 'save');
+      activatedRoute.data = of({ label: null });
+      comp.ngOnInit();
+
+      // WHEN
+      await submit(comp.editForm);
+
+      // THEN
+      expect(comp.editForm().touched()).toBe(true);
+      expect(comp.save).not.toHaveBeenCalled();
+    });
+
+    it('should save a valid submitted form', async () => {
+      // GIVEN
+      vi.spyOn(comp, 'save').mockResolvedValue(undefined);
+      activatedRoute.data = of({ label: sampleWithRequiredData });
+      comp.ngOnInit();
+
+      // WHEN
+      await submit(comp.editForm);
+
+      // THEN
+      expect(comp.save).toHaveBeenCalled();
+    });
+
     it('should call update service on save for existing entity', () => {
       // GIVEN
       const saveSubject = new Subject<ILabel>();
@@ -95,7 +95,6 @@ describe('Label Management Update Component', () => {
 
       // WHEN
       comp.save();
-      expect(comp.isSaving()).toEqual(true);
       saveSubject.next(label);
       saveSubject.complete();
 
@@ -103,7 +102,6 @@ describe('Label Management Update Component', () => {
       expect(labelFormService.getLabel).toHaveBeenCalled();
       expect(comp.previousState).toHaveBeenCalled();
       expect(labelService.update).toHaveBeenCalledWith(expect.objectContaining(label));
-      expect(comp.isSaving()).toEqual(false);
     });
 
     it('should call create service on save for new entity', () => {
@@ -118,18 +116,32 @@ describe('Label Management Update Component', () => {
 
       // WHEN
       comp.save();
-      expect(comp.isSaving()).toEqual(true);
       saveSubject.next(label);
       saveSubject.complete();
 
       // THEN
       expect(labelFormService.getLabel).toHaveBeenCalled();
       expect(labelService.create).toHaveBeenCalled();
-      expect(comp.isSaving()).toEqual(false);
       expect(comp.previousState).toHaveBeenCalled();
     });
 
-    it('should set isSaving to false on error', () => {
+    it('should resolve the submission when the service completes without a value', async () => {
+      // GIVEN
+      const saveSubject = new Subject<ILabel>();
+      vi.spyOn(labelFormService, 'getLabel').mockReturnValue({ id: null });
+      vi.spyOn(labelService, 'create').mockReturnValue(saveSubject);
+      activatedRoute.data = of({ label: null });
+      comp.ngOnInit();
+
+      // WHEN
+      const result = comp.save();
+      saveSubject.complete();
+
+      // THEN
+      expect(await result).toBeUndefined();
+    });
+
+    it('should not go back on error', () => {
       // GIVEN
       const saveSubject = new Subject<ILabel>();
       const label = { id: 4199 };
@@ -140,25 +152,56 @@ describe('Label Management Update Component', () => {
 
       // WHEN
       comp.save();
-      expect(comp.isSaving()).toEqual(true);
       saveSubject.error('This is an error!');
 
       // THEN
       expect(labelService.update).toHaveBeenCalled();
-      expect(comp.isSaving()).toEqual(false);
       expect(comp.previousState).not.toHaveBeenCalled();
     });
-  });
 
-  describe('Compare relationships', () => {
-    describe('compareOperation', () => {
-      it('should forward to operationService', () => {
-        const entity = { id: 13822 };
-        const entity2 = { id: 5986 };
-        vi.spyOn(operationService, 'compareOperation');
-        comp.compareOperation(entity, entity2);
-        expect(operationService.compareOperation).toHaveBeenCalledWith(entity, entity2);
-      });
+    it('should mark the fields the server refused', async () => {
+      // GIVEN
+      const saveSubject = new Subject<ILabel>();
+      vi.spyOn(labelFormService, 'getLabel').mockReturnValue({ id: null });
+      vi.spyOn(labelService, 'create').mockReturnValue(saveSubject);
+      activatedRoute.data = of({ label: null });
+      comp.ngOnInit();
+
+      // WHEN
+      const result = comp.save();
+      saveSubject.error(
+        new HttpErrorResponse({
+          status: 400,
+          error: {
+            type: 'https://www.jhipster.tech/problem/constraint-violation',
+            message: 'error.validation',
+            fieldErrors: [
+              { objectName: 'label', field: 'label', message: 'is refused', code: 'Refused' },
+              { objectName: 'label', field: 'id', message: 'is refused', code: 'Refused' },
+              { objectName: 'label', field: 'notAField', message: 'is refused', code: 'Refused' },
+            ],
+          },
+        }),
+      );
+
+      // THEN
+      expect(await result).toEqual([expect.objectContaining({ kind: 'server', message: 'is refused', fieldTree: comp.editForm.label })]);
+    });
+
+    it('should mark no field for an error without field errors', async () => {
+      // GIVEN
+      const saveSubject = new Subject<ILabel>();
+      vi.spyOn(labelFormService, 'getLabel').mockReturnValue({ id: null });
+      vi.spyOn(labelService, 'create').mockReturnValue(saveSubject);
+      activatedRoute.data = of({ label: null });
+      comp.ngOnInit();
+
+      // WHEN
+      const result = comp.save();
+      saveSubject.error(new HttpErrorResponse({ status: 500, error: null }));
+
+      // THEN
+      expect(await result).toBeUndefined();
     });
   });
 });

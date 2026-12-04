@@ -5,13 +5,16 @@ import static io.github.jhipster.sample.security.SecurityUtils.JWT_ALGORITHM;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import com.nimbusds.jose.util.Base64;
 import io.github.jhipster.sample.management.SecurityMetersService;
+import io.github.jhipster.sample.security.JwtCredentialsValidator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
@@ -26,11 +29,15 @@ public class SecurityJwtConfiguration {
     private String jwtKey;
 
     @Bean
-    public JwtDecoder jwtDecoder(SecurityMetersService metersService) {
+    public JwtDecoder jwtDecoder(
+        SecurityMetersService metersService,
+        ObjectProvider<JwtCredentialsValidator> credentialsValidatorProvider
+    ) {
         NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder.withSecretKey(getSecretKey()).macAlgorithm(JWT_ALGORITHM).build();
         return token -> {
+            Jwt jwt;
             try {
-                return jwtDecoder.decode(token);
+                jwt = jwtDecoder.decode(token);
             } catch (Exception e) {
                 if (e.getMessage().contains("Invalid signature")) {
                     metersService.trackTokenInvalidSignature();
@@ -47,6 +54,9 @@ public class SecurityJwtConfiguration {
                 }
                 throw e;
             }
+            // Without the users, like the tests of the token alone, only the token is validated.
+            JwtCredentialsValidator credentialsValidator = credentialsValidatorProvider.getIfAvailable();
+            return credentialsValidator == null ? jwt : credentialsValidator.validate(jwt);
         };
     }
 

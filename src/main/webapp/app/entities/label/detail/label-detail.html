@@ -19,15 +19,6 @@
           <dd>
             <span>{{ labelRef.label }}</span>
           </dd>
-          <dt><span jhiTranslate="jhipsterSampleApplicationApp.label.operation">Operation</span></dt>
-          <dd>
-            @for (operation of labelRef.operations; track $index; let last = $last) {
-              <span>
-                <a [routerLink]="['/operation', operation.id, 'view']">{{ operation?.id }}</a
-                >{{ last ? '' : ', ' }}
-              </span>
-            }
-          </dd>
         </dl>
 
         <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
@@ -35,7 +26,11 @@
         </button>
 
         <button type="button" [routerLink]="['/label', labelRef.id, 'edit']" class="btn btn-primary">
-          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+          <fa-icon icon="pencil" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+
+        <button type="button" (click)="delete(labelRef)" class="btn btn-danger" data-cy="entityDeleteButton">
+          <fa-icon icon="trash" />&nbsp;<span jhiTranslate="entity.action.delete">Delete</span>
         </button>
       </div>
     }

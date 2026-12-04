@@ -35,6 +35,9 @@
       "relationshipType": "many-to-one"
     },
     {
+      "options": {
+        "backReferenceName": "operation"
+      },
       "otherEntityField": "label",
       "otherEntityName": "label",
       "ownerSide": true,

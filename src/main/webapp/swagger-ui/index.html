@@ -26,9 +26,8 @@
       };
 
       const getBearerToken = () => {
-        let authToken = localStorage.getItem('jhi-authenticationToken') || sessionStorage.getItem('jhi-authenticationToken');
+        const authToken = localStorage.getItem('jhi-authenticationToken') || sessionStorage.getItem('jhi-authenticationToken');
         if (authToken) {
-          authToken = JSON.parse(authToken);
           return `Bearer ${authToken}`;
         }
         return null;

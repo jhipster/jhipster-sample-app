@@ -40,6 +40,11 @@
               "src/main/webapp/swagger-ui"
             ],
             "styles": ["src/main/webapp/content/scss/vendor.scss", "src/main/webapp/content/scss/global.scss"],
+            "stylePreprocessorOptions": {
+              "sass": {
+                "silenceDeprecations": ["import"]
+              }
+            },
             "scripts": [],
             "define": {
               "SERVER_API_URL": "''"
@@ -100,12 +105,18 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test",
+          "builder": "@angular-builders/custom-esbuild:unit-test",
           "options": {
-            "runner": "vitest",
-            "buildTarget": "::development",
+            "buildTarget": "jhipster-sample-application:build:development",
             "runnerConfig": true,
             "coverageReporters": ["text", "lcov"],
+            "coverageThresholds": {
+              "statements": 95,
+              "branches": 95,
+              "functions": 95,
+              "lines": 95
+            },
+            "coverageExclude": ["src/main/webapp/i18n/**"],
             "reporters": [
               "default",
               [

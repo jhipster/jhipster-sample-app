@@ -65,8 +65,18 @@
           <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Back</span>
         </button>
 
-        <button type="button" [routerLink]="['/user-management', userManagementRef.login, 'edit']" class="btn btn-primary">
-          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        <button type="button" [routerLink]="['/admin/user-management', userManagementRef.login, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil" />&nbsp;<span jhiTranslate="entity.action.edit">Edit</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="delete(userManagementRef)"
+          class="btn btn-danger"
+          [disabled]="!currentAccount() || currentAccount()?.login === userManagementRef.login"
+          data-cy="entityDeleteButton"
+        >
+          <fa-icon icon="trash" />&nbsp;<span jhiTranslate="entity.action.delete">Delete</span>
         </button>
       </div>
     }

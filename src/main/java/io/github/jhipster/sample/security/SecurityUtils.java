@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.FactorGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -24,7 +25,25 @@ public final class SecurityUtils {
 
     public static final String USER_ID_CLAIM = "userId";
 
+    /** The stamp of the credentials of the user at the login, see {@code JwtCredentialsValidator}. */
+    public static final String CREDENTIALS_CLAIM = "credentials";
+
     private SecurityUtils() {}
+
+    /**
+     * Get the authorities of an authentication, without the factors Spring Security adds for the way the user authenticated
+     * ({@link FactorGrantedAuthority}), which are not authorities of the user.
+     *
+     * @param authentication the authentication.
+     * @return the names of the authorities of the user.
+     */
+    public static Stream<String> getUserAuthorities(Authentication authentication) {
+        return authentication
+            .getAuthorities()
+            .stream()
+            .filter(authority -> !(authority instanceof FactorGrantedAuthority))
+            .map(GrantedAuthority::getAuthority);
+    }
 
     /**
      * Get the login of the current user.
@@ -70,9 +89,9 @@ public final class SecurityUtils {
     }
 
     /**
-     * Get the Id of the current user.
+     * Get the ID of the current user.
      *
-     * @return the Id of the current user.
+     * @return the ID of the current user.
      */
     public static Optional<Long> getCurrentUserId() {
         SecurityContext securityContext = SecurityContextHolder.getContext();

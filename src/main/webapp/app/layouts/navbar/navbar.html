@@ -5,22 +5,22 @@
       <span class="navbar-title" jhiTranslate="global.title">JhipsterSampleApplication</span>
       <span class="navbar-version">{{ version }}</span>
     </a>
-    <a
+    <button
+      type="button"
       class="navbar-toggler d-lg-none"
-      href="javascript:void(0);"
       aria-controls="navbarResponsive"
       [attr.aria-expanded]="!isNavbarCollapsed()"
       aria-label="Toggle navigation"
       (click)="isNavbarCollapsed.update(isNavbarCollapsed => !isNavbarCollapsed)"
     >
       <fa-icon icon="bars" />
-    </a>
+    </button>
     <div class="navbar-collapse collapse" id="navbarResponsive" [ngbCollapse]="isNavbarCollapsed()">
       <ul class="navbar-nav ms-auto">
         <li class="nav-item" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
           <a class="nav-link" routerLink="/" (click)="collapseNavbar()">
             <span>
-              <fa-icon icon="home" />
+              <fa-icon icon="house" />
               <span jhiTranslate="global.menu.home">Home</span>
             </span>
           </a>
@@ -34,12 +34,12 @@
             [routerLinkActiveOptions]="{ exact: true }"
             data-cy="entity"
           >
-            <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="entity-menu">
+            <button type="button" class="nav-link dropdown-toggle" ngbDropdownToggle id="entity-menu">
               <span>
-                <fa-icon icon="th-list" />
+                <fa-icon icon="table-list" />
                 <span jhiTranslate="global.menu.entities.main">Entities</span>
               </span>
-            </a>
+            </button>
             <ul class="dropdown-menu" ngbDropdownMenu aria-labelledby="entity-menu">
               <li>
                 <a
@@ -90,29 +90,29 @@
           [routerLinkActiveOptions]="{ exact: true }"
           data-cy="adminMenu"
         >
-          <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="admin-menu">
+          <button type="button" class="nav-link dropdown-toggle" ngbDropdownToggle id="admin-menu">
             <span>
-              <fa-icon icon="users-cog" />
+              <fa-icon icon="users-gear" />
               <span jhiTranslate="global.menu.admin.main">Administration</span>
             </span>
-          </a>
+          </button>
           <ul class="dropdown-menu" ngbDropdownMenu aria-labelledby="admin-menu">
             <li>
               <a
                 class="dropdown-item"
-                routerLink="/user-management"
+                routerLink="/admin/user-management"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: true }"
                 (click)="collapseNavbar()"
               >
-                <fa-icon icon="asterisk" [fixedWidth]="true" />
+                <fa-icon icon="users" [fixedWidth]="true" />
                 <span jhiTranslate="userManagement.home.title">User Management</span>
               </a>
             </li>
             <li>
               <a
                 class="dropdown-item"
-                routerLink="/authority"
+                routerLink="/admin/authority"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: true }"
                 (click)="collapseNavbar()"
@@ -124,7 +124,7 @@
             <!-- jhipster-needle-add-element-to-admin-menu - JHipster will add entities to the admin menu here -->
             <li>
               <a class="dropdown-item" routerLink="/admin/metrics" routerLinkActive="active" (click)="collapseNavbar()">
-                <fa-icon icon="tachometer-alt" [fixedWidth]="true" />
+                <fa-icon icon="gauge-high" [fixedWidth]="true" />
                 <span jhiTranslate="global.menu.admin.metrics">Metrics</span>
               </a>
             </li>
@@ -136,13 +136,13 @@
             </li>
             <li>
               <a class="dropdown-item" routerLink="/admin/configuration" routerLinkActive="active" (click)="collapseNavbar()">
-                <fa-icon icon="cogs" [fixedWidth]="true" />
+                <fa-icon icon="gears" [fixedWidth]="true" />
                 <span jhiTranslate="global.menu.admin.configuration">Configuration</span>
               </a>
             </li>
             <li>
               <a class="dropdown-item" routerLink="/admin/logs" routerLinkActive="active" (click)="collapseNavbar()">
-                <fa-icon icon="tasks" [fixedWidth]="true" />
+                <fa-icon icon="list-check" [fixedWidth]="true" />
                 <span jhiTranslate="global.menu.admin.logs">Logs</span>
               </a>
             </li>
@@ -165,23 +165,25 @@
           </ul>
         </li>
         @if (languages.length > 1) {
-          <li ngbDropdown class="nav-item dropdown pointer" display="static">
-            <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="languagesnavBarDropdown">
+          <li ngbDropdown class="nav-item dropdown pointer" display="static" data-cy="languageMenu">
+            <button type="button" class="nav-link dropdown-toggle" ngbDropdownToggle id="languagesnavBarDropdown">
               <span>
                 <fa-icon icon="flag" />
                 <span jhiTranslate="global.menu.language">Language</span>
               </span>
-            </a>
+            </button>
             <ul class="dropdown-menu dropdown-menu-end" ngbDropdownMenu aria-labelledby="languagesnavBarDropdown">
-              @for (language of languages; track $index) {
+              @for (language of languages; track language) {
                 <li>
-                  <a
+                  <button
+                    type="button"
                     class="dropdown-item"
+                    [attr.data-cy]="'language-' + language"
                     [jhiActiveMenu]="language"
-                    href="javascript:void(0);"
                     (click)="changeLanguage(language); collapseNavbar()"
-                    >{{ language | findLanguageFromKey }}</a
                   >
+                    {{ language | findLanguageFromKey }}
+                  </button>
                 </li>
               }
             </ul>
@@ -196,7 +198,7 @@
           data-cy="accountMenu"
         >
           @let accountRef = account();
-          <a class="nav-link dropdown-toggle" ngbDropdownToggle href="javascript:void(0);" id="account-menu">
+          <button type="button" class="nav-link dropdown-toggle" ngbDropdownToggle id="account-menu">
             @if (!accountRef?.imageUrl) {
               <span>
                 <fa-icon icon="user" />
@@ -207,7 +209,7 @@
                 <img [src]="accountRef.imageUrl" class="profile-image rounded-circle" alt="Avatar" />
               </span>
             }
-          </a>
+          </button>
           <ul class="dropdown-menu dropdown-menu-end" ngbDropdownMenu aria-labelledby="account-menu">
             @if (accountRef !== null) {
               <li>
@@ -236,14 +238,14 @@
               </li>
               <li>
                 <a class="dropdown-item" (click)="logout()" id="logout" data-cy="logout">
-                  <fa-icon icon="sign-out-alt" [fixedWidth]="true" />
+                  <fa-icon icon="right-from-bracket" [fixedWidth]="true" />
                   <span jhiTranslate="global.menu.account.logout">Sign out</span>
                 </a>
               </li>
             } @else {
               <li>
                 <a class="dropdown-item" (click)="login()" id="login" data-cy="login">
-                  <fa-icon icon="sign-in-alt" [fixedWidth]="true" />
+                  <fa-icon icon="right-to-bracket" [fixedWidth]="true" />
                   <span jhiTranslate="global.menu.account.login">Sign in</span>
                 </a>
               </li>
@@ -260,6 +262,7 @@
                 </a>
               </li>
             }
+            <!-- jhipster-needle-add-element-to-account-menu - JHipster will add elements to the account menu here -->
           </ul>
         </li>
       </ul>

@@ -1,32 +1,19 @@
 import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
 import { Service, computed, inject, signal } from '@angular/core';
 
-import dayjs from 'dayjs/esm';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
 import { createRequestOption } from 'app/core/request';
+import { entityUrl } from 'app/shared/jhipster/entity-url';
 import { IUserManagement, NewUserManagement } from '../user-management.model';
-
-export type PartialUpdateUserManagement = Partial<IUserManagement> & Pick<IUserManagement, 'login'>;
-
-type RestOf<T extends IUserManagement | NewUserManagement> = Omit<T, 'createdDate' | 'lastModifiedDate'> & {
-  createdDate?: string | null;
-  lastModifiedDate?: string | null;
-};
-
-export type RestUserManagement = RestOf<IUserManagement>;
-
-export type NewRestUserManagement = RestOf<NewUserManagement>;
-
-export type PartialUpdateRestUserManagement = RestOf<PartialUpdateUserManagement>;
 
 @Service()
 export class UserManagementsService {
   readonly userManagementsParams = signal<Record<string, string | number | boolean | readonly (string | number | boolean)[]> | undefined>(
     undefined,
   );
-  readonly userManagementsResource = httpResource<RestUserManagement[]>(() => {
+  readonly userManagementsResource = httpResource<IUserManagement[]>(() => {
     const params = this.userManagementsParams();
     if (!params) {
       return undefined;
@@ -37,18 +24,8 @@ export class UserManagementsService {
    * This signal holds the list of userManagement that have been fetched. It is updated when the userManagementsResource emits a new value.
    * In case of error while fetching the userManagements, the signal is set to an empty array.
    */
-  readonly userManagements = computed(() =>
-    (this.userManagementsResource.hasValue() ? this.userManagementsResource.value() : []).map(item => this.convertValueFromServer(item)),
-  );
+  readonly userManagements = computed(() => (this.userManagementsResource.hasValue() ? this.userManagementsResource.value() : []));
   protected readonly resourceUrl = `${serverApiUrl}api/admin/users`;
-
-  protected convertValueFromServer(restUserManagement: RestUserManagement): IUserManagement {
-    return {
-      ...restUserManagement,
-      createdDate: restUserManagement.createdDate ? dayjs(restUserManagement.createdDate) : undefined,
-      lastModifiedDate: restUserManagement.lastModifiedDate ? dayjs(restUserManagement.lastModifiedDate) : undefined,
-    };
-  }
 }
 
 @Service()
@@ -56,39 +33,24 @@ export class UserManagementService extends UserManagementsService {
   protected readonly http = inject(HttpClient);
 
   create(userManagement: NewUserManagement): Observable<IUserManagement> {
-    const copy = this.convertValueFromClient(userManagement);
-    return this.http.post<RestUserManagement>(this.resourceUrl, copy).pipe(map(res => this.convertResponseFromServer(res)));
+    return this.http.post<IUserManagement>(this.resourceUrl, userManagement);
   }
 
   update(userManagement: IUserManagement): Observable<IUserManagement> {
-    const copy = this.convertValueFromClient(userManagement);
-    return this.http
-      .put<RestUserManagement>(`${this.resourceUrl}/${encodeURIComponent(this.getUserManagementIdentifier(userManagement))}`, copy)
-      .pipe(map(res => this.convertResponseFromServer(res)));
-  }
-
-  partialUpdate(userManagement: PartialUpdateUserManagement): Observable<IUserManagement> {
-    const copy = this.convertValueFromClient(userManagement);
-    return this.http
-      .patch<RestUserManagement>(`${this.resourceUrl}/${encodeURIComponent(this.getUserManagementIdentifier(userManagement))}`, copy)
-      .pipe(map(res => this.convertResponseFromServer(res)));
+    return this.http.put<IUserManagement>(entityUrl(this.resourceUrl, this.getUserManagementIdentifier(userManagement)), userManagement);
   }
 
   find(login: string): Observable<IUserManagement> {
-    return this.http
-      .get<RestUserManagement>(`${this.resourceUrl}/${encodeURIComponent(login)}`)
-      .pipe(map(res => this.convertResponseFromServer(res)));
+    return this.http.get<IUserManagement>(entityUrl(this.resourceUrl, login));
   }
 
   query(req?: any): Observable<HttpResponse<IUserManagement[]>> {
     const options = createRequestOption(req);
-    return this.http
-      .get<RestUserManagement[]>(this.resourceUrl, { params: options, observe: 'response' })
-      .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
+    return this.http.get<IUserManagement[]>(this.resourceUrl, { params: options, observe: 'response' });
   }
 
   delete(login: string): Observable<undefined> {
-    return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(login)}`);
+    return this.http.delete<undefined>(entityUrl(this.resourceUrl, login));
   }
 
   getUserManagementIdentifier(userManagement: Pick<IUserManagement, 'login'>): string {
@@ -121,23 +83,5 @@ export class UserManagementService extends UserManagementsService {
       return [...userManagementsToAdd, ...userManagementCollection];
     }
     return userManagementCollection;
-  }
-
-  protected convertValueFromClient<T extends IUserManagement | NewUserManagement | PartialUpdateUserManagement>(
-    userManagement: T,
-  ): RestOf<T> {
-    return {
-      ...userManagement,
-      createdDate: userManagement.createdDate?.toJSON() ?? null,
-      lastModifiedDate: userManagement.lastModifiedDate?.toJSON() ?? null,
-    };
-  }
-
-  protected convertResponseFromServer(res: RestUserManagement): IUserManagement {
-    return this.convertValueFromServer(res);
-  }
-
-  protected convertResponseArrayFromServer(res: RestUserManagement[]): IUserManagement[] {
-    return res.map(item => this.convertValueFromServer(item));
   }
 }

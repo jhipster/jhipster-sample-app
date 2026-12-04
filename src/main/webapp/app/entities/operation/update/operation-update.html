@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-center">
   <div class="col-8">
-    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+    <form name="editForm" [formRoot]="editForm">
       <h2
         id="jhi-operation-heading"
         data-cy="OperationCreateUpdateHeading"
@@ -10,16 +10,16 @@
       </h2>
 
       <div>
-        <jhi-alert-error />
+        <jhi-alert-error [formFields]="serverErrorFields" />
 
-        @if (editForm.controls.id.value !== null) {
+        @if (editForm.id().value() !== null) {
           <div class="mb-3">
             <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
-            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+            <input type="number" class="form-control" id="field_id" data-cy="id" [formField]="editForm.id" />
           </div>
         }
 
-        @let dateRef = editForm.get('date')!;
+        @let dateRef = editForm.date();
         <div class="mb-3">
           <label class="form-label" for="field_date" jhiTranslate="jhipsterSampleApplicationApp.operation.date">Date</label>
           <div class="d-flex">
@@ -28,17 +28,17 @@
               data-cy="date"
               type="datetime-local"
               class="form-control"
-              name="date"
-              formControlName="date"
+              [formField]="editForm.date"
               placeholder="YYYY-MM-DD HH:mm"
             />
           </div>
-          @if (dateRef.invalid && (dateRef.dirty || dateRef.touched)) {
+          <jhi-server-error [field]="editForm.date" />
+          @if (dateRef.invalid() && (dateRef.dirty() || dateRef.touched())) {
             <div>
-              @if (dateRef.errors?.required) {
+              @if (dateRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
-              <small class="form-text text-danger" [hidden]="!dateRef.errors?.datetimelocal" jhiTranslate="entity.validation.datetimelocal"
+              <small class="form-text text-danger" [hidden]="!dateRef.getError('parse')" jhiTranslate="entity.validation.datetimelocal"
                 >This field should be a date and time.</small
               >
             </div>
@@ -49,26 +49,21 @@
           <label class="form-label" for="field_description" jhiTranslate="jhipsterSampleApplicationApp.operation.description"
             >Description</label
           >
-          <input
-            type="text"
-            class="form-control"
-            name="description"
-            id="field_description"
-            data-cy="description"
-            formControlName="description"
-          />
+          <input type="text" class="form-control" id="field_description" data-cy="description" [formField]="editForm.description" />
+          <jhi-server-error [field]="editForm.description" />
         </div>
 
-        @let amountRef = editForm.get('amount')!;
+        @let amountRef = editForm.amount();
         <div class="mb-3">
           <label class="form-label" for="field_amount" jhiTranslate="jhipsterSampleApplicationApp.operation.amount">Amount</label>
-          <input type="number" class="form-control" name="amount" id="field_amount" data-cy="amount" formControlName="amount" />
-          @if (amountRef.invalid && (amountRef.dirty || amountRef.touched)) {
+          <input type="number" class="form-control" id="field_amount" data-cy="amount" [formField]="editForm.amount" />
+          <jhi-server-error [field]="editForm.amount" />
+          @if (amountRef.invalid() && (amountRef.dirty() || amountRef.touched())) {
             <div>
-              @if (amountRef.errors?.required) {
+              @if (amountRef.getError('required')) {
                 <small class="form-text text-danger" jhiTranslate="entity.validation.required">This field is required.</small>
               }
-              <small class="form-text text-danger" [hidden]="!amountRef.errors?.number" jhiTranslate="entity.validation.number"
+              <small class="form-text text-danger" [hidden]="!amountRef.getError('parse')" jhiTranslate="entity.validation.number"
                 >This field should be a number.</small
               >
             </div>
@@ -83,16 +78,17 @@
             class="form-select"
             id="field_bankAccount"
             data-cy="bankAccount"
-            name="bankAccount"
-            formControlName="bankAccount"
+            [formField]="editForm.bankAccount"
+            [jhiSelectOptions]="bankAccountsSharedCollection()"
             [compareWith]="compareBankAccount"
           >
-            <option [ngValue]="null"></option>
+            <option value=""></option>
             @for (bankAccountOption of bankAccountsSharedCollection(); track $index) {
-              <option [ngValue]="bankAccountOption">{{ bankAccountOption.name }}</option>
+              <option [value]="$index">{{ bankAccountOption.name }}</option>
             }
           </select>
         </div>
+        <jhi-server-error [field]="editForm.bankAccount" />
 
         <div class="mb-3">
           <label for="field_labels" jhiTranslate="jhipsterSampleApplicationApp.operation.label">Label</label>
@@ -101,15 +97,16 @@
             id="field_labels"
             data-cy="label"
             multiple
-            name="labels"
-            formControlName="labels"
+            [formField]="editForm.labels"
+            [jhiSelectOptions]="labelsSharedCollection()"
             [compareWith]="compareLabel"
           >
             @for (labelOption of labelsSharedCollection(); track $index) {
-              <option [ngValue]="labelOption">{{ labelOption.label }}</option>
+              <option [value]="$index">{{ labelOption.label }}</option>
             }
           </select>
         </div>
+        <jhi-server-error [field]="editForm.labels" />
       </div>
 
       <div>
@@ -121,10 +118,10 @@
           type="submit"
           id="save-entity"
           data-cy="entityCreateSaveButton"
-          [disabled]="editForm.invalid || isSaving()"
+          [disabled]="editForm().submitting()"
           class="btn btn-primary"
         >
-          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
+          <fa-icon icon="floppy-disk" />&nbsp;<span jhiTranslate="entity.action.save">Save</span>
         </button>
       </div>
     </form>

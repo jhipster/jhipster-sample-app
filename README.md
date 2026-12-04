@@ -1,6 +1,6 @@
 # jhipsterSampleApplication
 
-This application was generated using JHipster 9.5.0, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v9.5.0](https://www.jhipster.tech/documentation-archive/v9.5.0).
+This application was generated using JHipster 10.0.0-beta.0, you can find documentation and help at [https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0).
 
 ## Project Structure
 
@@ -15,10 +15,9 @@ In the project root, JHipster generates configuration files for tools like git, 
 - `.yo-resolve` (optional) - Yeoman conflict resolver
   Allows to use a specific action when conflicts are found skipping prompts for files that matches a pattern. Each line should match `[pattern] [action]` with pattern been a [Minimatch](https://github.com/isaacs/minimatch#minimatch) pattern and action been one of skip (default if omitted) or force. Lines starting with `#` are considered comments and are ignored.
 - `.jhipster/*.json` - JHipster entity configuration files
-
 - `npmw` - wrapper to use locally installed npm.
   JHipster installs Node and npm locally using the build tool by default. This wrapper makes sure npm is installed locally and uses it avoiding some differences different versions can cause. By using `./npmw` instead of the traditional `npm` you can configure a Node-less environment to develop or test your application.
-- `/src/main/docker` - Docker configurations for the application and services that the application depends on
+- `/src/main/docker/` - Docker configurations for the application and services that the application depends on
 
 ## Development
 
@@ -184,7 +183,7 @@ Unit tests are run by Vitest. They're located near components and can be run wit
 #### E2E tests
 
 UI end-to-end tests are powered by [Cypress][]. They're located in [src/test/javascript/cypress/](src/test/javascript/cypress/)
-and can be run by starting Spring Boot in one terminal (`./npmw run app:start`) and running the tests (`./npmw run e2e`) in a second one.
+and can be run by starting the application in one terminal (`./npmw run app:start`) and running the tests (`./npmw run e2e`) in a second one.
 
 Before running Cypress tests, it's possible to specify user credentials by overriding the `CYPRESS_E2E_USERNAME` and `CYPRESS_E2E_PASSWORD` environment variables.
 
@@ -193,7 +192,7 @@ export CYPRESS_E2E_USERNAME="<your-username>"
 export CYPRESS_E2E_PASSWORD="<your-password>"
 ```
 
-See Cypress documentation for setting OS [environment variables](https://docs.cypress.io/app/references/environment-variables#Setting) to learn more.
+See Cypress documentation for setting OS [environment variables](https://docs.cypress.io/app/guides/environment-variables#3-CYPRESS_-environment-variables) to learn more.
 
 #### Lighthouse audits
 
@@ -215,7 +214,7 @@ docker compose -f src/main/docker/sonar.yml up -d
 
 Note: we have turned off forced authentication redirect for UI in [src/main/docker/sonar.yml](src/main/docker/sonar.yml) for out of the box experience while trying out SonarQube, for real use cases turn it back on.
 
-You can run a Sonar analysis with using the [sonar-scanner](https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner) or by using the maven plugin.
+You can run a Sonar analysis with using the [sonar-scanner](https://docs.sonarsource.com/sonarqube-server/latest/analyzing-source-code/scanners/sonarscanner/) or by using the maven plugin.
 
 The scanner needs a token. Log in at http://localhost:9001 as `admin`/`admin`, create a global analysis token under **My Account > Security**, and export it:
 
@@ -270,11 +269,7 @@ To achieve this, first build a Docker image of your app by running:
 ./npmw run java:docker
 ```
 
-Or build an arm64 Docker image when using an arm64 processor OS, i.e., Apple Silicon chips (M*), running:
-
-```bash
-npm run java:docker:arm64
-```
+The image is built for the architecture of your Docker daemon, arm64 on Apple Silicon chips (M\*) for instance.
 
 Then run:
 
@@ -282,26 +277,26 @@ Then run:
 docker compose -f src/main/docker/app.yml up -d
 ```
 
-For more information refer to [Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.5.0/docker-compose/), this page also contains information on the Docker Compose sub-generator (`jhipster docker-compose`), which is able to generate Docker configurations for one or several JHipster applications.
+For more information refer to [Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/docker-compose/), this page also contains information on the Docker Compose sub-generator (`jhipster docker-compose`), which is able to generate Docker configurations for one or several JHipster applications.
 
 ## Continuous Integration (optional)
 
-To configure CI for your project, run the ci-cd sub-generator (`jhipster ci-cd`), this will let you generate configuration files for a number of Continuous Integration systems. Consult the [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.5.0/setting-up-ci/) page for more information.
+To configure CI for your project, run the ci-cd sub-generator (`jhipster ci-cd`), this will let you generate configuration files for a number of Continuous Integration systems. Consult the [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/setting-up-ci/) page for more information.
 
 ## References
 
 - [JHipster Homepage and latest documentation](https://www.jhipster.tech/)
-- [JHipster 9.5.0 archive](https://www.jhipster.tech/documentation-archive/v9.5.0)
-- [Using JHipster in development](https://www.jhipster.tech/documentation-archive/v9.5.0/development/)
-- [Using Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v9.5.0/docker-compose)
-- [Using JHipster in production](https://www.jhipster.tech/documentation-archive/v9.5.0/production/)
-- [Running tests page](https://www.jhipster.tech/documentation-archive/v9.5.0/running-tests/)
-- [Code quality page](https://www.jhipster.tech/documentation-archive/v9.5.0/code-quality/)
-- [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v9.5.0/setting-up-ci/)
+- [JHipster 10.0.0-beta.0 archive](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0)
+- [Using JHipster in development](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/development/)
+- [Using Docker and Docker-Compose](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/docker-compose)
+- [Using JHipster in production](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/production/)
+- [Running tests page](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/running-tests/)
+- [Code quality page](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/code-quality/)
+- [Setting up Continuous Integration](https://www.jhipster.tech/documentation-archive/v10.0.0-beta.0/setting-up-ci/)
 - [Node.js](https://nodejs.org/)
 - [NPM](https://www.npmjs.com/)
 - [Gatling](https://gatling.io/)
-- [Jest](https://jestjs.io)
+- [Vitest](https://vitest.dev)
 - [Leaflet](https://leafletjs.com/)
 - [DefinitelyTyped](https://definitelytyped.org/)
 - [Angular CLI](https://angular.dev/tools/cli)

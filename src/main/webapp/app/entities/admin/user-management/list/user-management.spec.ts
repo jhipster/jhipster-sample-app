@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faEye, faPencilAlt, faPlus, faSort, faSortDown, faSortUp, faSync, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faArrowsRotate, faEye, faPencil, faPlus, faSort, faSortDown, faSortUp, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap/modal';
 import { provideTranslateService } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
@@ -14,8 +14,6 @@ import { sampleWithRequiredData } from '../user-management.test-samples';
 
 import { UserManagement } from './user-management';
 
-vi.useFakeTimers();
-
 describe('UserManagement Management Component', () => {
   let httpMock: HttpTestingController;
   let comp: UserManagement;
@@ -24,6 +22,7 @@ describe('UserManagement Management Component', () => {
   let routerNavigateSpy: MockInstance;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     TestBed.configureTestingModule({
       providers: [
         provideTranslateService(),
@@ -60,13 +59,14 @@ describe('UserManagement Management Component', () => {
     routerNavigateSpy = vi.spyOn(comp.router, 'navigate');
 
     const library = TestBed.inject(FaIconLibrary);
-    library.addIcons(faEye, faPencilAlt, faPlus, faSort, faSortDown, faSortUp, faSync, faTrash);
+    library.addIcons(faArrowsRotate, faEye, faPencil, faPlus, faSort, faSortDown, faSortUp, faTrash);
     httpMock = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
     TestBed.resetTestingModule();
     httpMock.verify();
+    vi.useRealTimers();
   });
 
   it('should call load all on init', async () => {
@@ -153,6 +153,20 @@ describe('UserManagement Management Component', () => {
 
     // THEN
     expect(routerNavigateSpy).toHaveBeenCalled();
+  });
+
+  it('should show the first page of a new sort', () => {
+    // GIVEN
+    comp.page.set(3);
+
+    // WHEN
+    comp.navigateToWithComponentValues({ predicate: 'non-existing-column', order: 'asc' });
+
+    // THEN
+    expect(routerNavigateSpy).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ queryParams: expect.objectContaining({ page: 1 }) }),
+    );
   });
 
   it('should calculate the sort attribute for an id', () => {

@@ -1,7 +1,9 @@
 package io.github.jhipster.sample.security.jwt;
 
 import static io.github.jhipster.sample.security.jwt.JwtAuthenticationTestUtils.*;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.http.HttpHeaders.AUTHORIZATION;
+import static org.springframework.http.HttpHeaders.WWW_AUTHENTICATE;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import org.junit.jupiter.api.Test;
@@ -28,17 +30,17 @@ class TokenAuthenticationIT {
 
     @Test
     void testReturnFalseWhenJWThasInvalidSignature() throws Exception {
-        expectUnauthorized(createTokenWithDifferentSignature());
+        expectUnauthorized(createTokenWithDifferentSignature(), "The access token is invalid");
     }
 
     @Test
     void testReturnFalseWhenJWTisMalformed() throws Exception {
-        expectUnauthorized(createSignedInvalidJwt(jwtKey));
+        expectUnauthorized(createSignedInvalidJwt(jwtKey), "The access token is invalid");
     }
 
     @Test
     void testReturnFalseWhenJWTisExpired() throws Exception {
-        expectUnauthorized(createExpiredToken(jwtKey));
+        expectUnauthorized(createExpiredToken(jwtKey), "The access token expired");
     }
 
     private void expectOk(String token) throws Exception {
@@ -47,9 +49,9 @@ class TokenAuthenticationIT {
         );
     }
 
-    private void expectUnauthorized(String token) throws Exception {
-        mvc.perform(MockMvcRequestBuilders.get("/api/authenticate").header(AUTHORIZATION, BEARER + token)).andExpect(
-            status().isUnauthorized()
-        );
+    private void expectUnauthorized(String token, String errorDescription) throws Exception {
+        mvc.perform(MockMvcRequestBuilders.get("/api/authenticate").header(AUTHORIZATION, BEARER + token))
+            .andExpect(status().isUnauthorized())
+            .andExpect(header().string(WWW_AUTHENTICATE, containsString("error_description=\"" + errorDescription + "\"")));
     }
 }

@@ -1,31 +1,19 @@
 import { HttpClient, HttpResponse, httpResource } from '@angular/common/http';
 import { Service, computed, inject, signal } from '@angular/core';
 
-import dayjs from 'dayjs/esm';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { serverApiUrl } from 'app/config';
 import { createRequestOption } from 'app/core/request';
+import { entityUrl } from 'app/shared/jhipster/entity-url';
 import { IOperation, NewOperation } from '../operation.model';
-
-export type PartialUpdateOperation = Partial<IOperation> & Pick<IOperation, 'id'>;
-
-type RestOf<T extends IOperation | NewOperation> = Omit<T, 'date'> & {
-  date?: string | null;
-};
-
-export type RestOperation = RestOf<IOperation>;
-
-export type NewRestOperation = RestOf<NewOperation>;
-
-export type PartialUpdateRestOperation = RestOf<PartialUpdateOperation>;
 
 @Service()
 export class OperationsService {
   readonly operationsParams = signal<Record<string, string | number | boolean | readonly (string | number | boolean)[]> | undefined>(
     undefined,
   );
-  readonly operationsResource = httpResource<RestOperation[]>(() => {
+  readonly operationsResource = httpResource<IOperation[]>(() => {
     const params = this.operationsParams();
     if (!params) {
       return undefined;
@@ -36,17 +24,8 @@ export class OperationsService {
    * This signal holds the list of operation that have been fetched. It is updated when the operationsResource emits a new value.
    * In case of error while fetching the operations, the signal is set to an empty array.
    */
-  readonly operations = computed(() =>
-    (this.operationsResource.hasValue() ? this.operationsResource.value() : []).map(item => this.convertValueFromServer(item)),
-  );
+  readonly operations = computed(() => (this.operationsResource.hasValue() ? this.operationsResource.value() : []));
   protected readonly resourceUrl = `${serverApiUrl}api/operations`;
-
-  protected convertValueFromServer(restOperation: RestOperation): IOperation {
-    return {
-      ...restOperation,
-      date: restOperation.date ? dayjs(restOperation.date) : undefined,
-    };
-  }
 }
 
 @Service()
@@ -54,39 +33,24 @@ export class OperationService extends OperationsService {
   protected readonly http = inject(HttpClient);
 
   create(operation: NewOperation): Observable<IOperation> {
-    const copy = this.convertValueFromClient(operation);
-    return this.http.post<RestOperation>(this.resourceUrl, copy).pipe(map(res => this.convertResponseFromServer(res)));
+    return this.http.post<IOperation>(this.resourceUrl, operation);
   }
 
   update(operation: IOperation): Observable<IOperation> {
-    const copy = this.convertValueFromClient(operation);
-    return this.http
-      .put<RestOperation>(`${this.resourceUrl}/${encodeURIComponent(this.getOperationIdentifier(operation))}`, copy)
-      .pipe(map(res => this.convertResponseFromServer(res)));
-  }
-
-  partialUpdate(operation: PartialUpdateOperation): Observable<IOperation> {
-    const copy = this.convertValueFromClient(operation);
-    return this.http
-      .patch<RestOperation>(`${this.resourceUrl}/${encodeURIComponent(this.getOperationIdentifier(operation))}`, copy)
-      .pipe(map(res => this.convertResponseFromServer(res)));
+    return this.http.put<IOperation>(entityUrl(this.resourceUrl, this.getOperationIdentifier(operation)), operation);
   }
 
   find(id: number): Observable<IOperation> {
-    return this.http
-      .get<RestOperation>(`${this.resourceUrl}/${encodeURIComponent(id)}`)
-      .pipe(map(res => this.convertResponseFromServer(res)));
+    return this.http.get<IOperation>(entityUrl(this.resourceUrl, id));
   }
 
   query(req?: any): Observable<HttpResponse<IOperation[]>> {
     const options = createRequestOption(req);
-    return this.http
-      .get<RestOperation[]>(this.resourceUrl, { params: options, observe: 'response' })
-      .pipe(map(res => res.clone({ body: this.convertResponseArrayFromServer(res.body!) })));
+    return this.http.get<IOperation[]>(this.resourceUrl, { params: options, observe: 'response' });
   }
 
   delete(id: number): Observable<undefined> {
-    return this.http.delete<undefined>(`${this.resourceUrl}/${encodeURIComponent(id)}`);
+    return this.http.delete<undefined>(entityUrl(this.resourceUrl, id));
   }
 
   getOperationIdentifier(operation: Pick<IOperation, 'id'>): number {
@@ -115,20 +79,5 @@ export class OperationService extends OperationsService {
       return [...operationsToAdd, ...operationCollection];
     }
     return operationCollection;
-  }
-
-  protected convertValueFromClient<T extends IOperation | NewOperation | PartialUpdateOperation>(operation: T): RestOf<T> {
-    return {
-      ...operation,
-      date: operation.date?.toJSON() ?? null,
-    };
-  }
-
-  protected convertResponseFromServer(res: RestOperation): IOperation {
-    return this.convertValueFromServer(res);
-  }
-
-  protected convertResponseArrayFromServer(res: RestOperation[]): IOperation[] {
-    return res.map(item => this.convertValueFromServer(item));
   }
 }

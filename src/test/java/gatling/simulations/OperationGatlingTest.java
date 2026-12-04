@@ -20,7 +20,7 @@ import java.util.Optional;
 /**
  * Performance test for the Operation entity.
  *
- * @see <a href="https://github.com/jhipster/generator-jhipster/tree/v9.5.0/generators/gatling#logging-tips">Logging tips</a>
+ * @see <a href="https://github.com/jhipster/generator-jhipster/tree/v10.0.0-beta.0/generators/gatling#logging-tips">Logging tips</a>
  */
 public class OperationGatlingTest extends Simulation {
 
@@ -34,7 +34,7 @@ public class OperationGatlingTest extends Simulation {
         .acceptLanguageHeader("fr,fr-fr;q=0.8,en-us;q=0.5,en;q=0.3")
         .connectionHeader("keep-alive")
         .userAgentHeader("Mozilla/5.0 (Macintosh; Intel Mac OS X 10.10; rv:33.0) Gecko/20100101 Firefox/33.0")
-        .silentResources(); // Silence all resources like css or js so they don't clutter the results
+        .silentResources(); // Silence all resources like CSS or JS so they don't clutter the results
 
     Map<String, String> headersHttp = Map.of("Accept", "application/json");
 
@@ -65,15 +65,7 @@ public class OperationGatlingTest extends Simulation {
                     http("Create new operation")
                         .post("/api/operations")
                         .headers(headersHttpAuthenticated)
-                        .body(
-                            StringBody(
-                                "{" +
-                                    "\"date\": \"2020-01-01T00:00:00.000Z\"" +
-                                    ", \"description\": \"SAMPLE_TEXT\"" +
-                                    ", \"amount\": 0" +
-                                    "}"
-                            )
-                        )
+                        .body(StringBody("{\"date\":\"2015-08-05T03:29:00.000Z\",\"description\":\"mmm appreciate\",\"amount\":29213.79}"))
                         .asJson()
                         .check(status().is(201))
                         .check(headerRegex("Location", "(.*)").saveAs("new_operation_url"))

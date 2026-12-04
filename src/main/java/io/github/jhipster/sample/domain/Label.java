@@ -104,10 +104,7 @@ public class Label implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Label)) {
-            return false;
-        }
-        return getId() != null && getId().equals(((Label) o).getId());
+        return o instanceof Label other && getId() != null && getId().equals(other.getId());
     }
 
     @Override
