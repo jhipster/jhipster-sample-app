@@ -37,4 +37,7 @@ file_env 'SPRING_LIQUIBASE_USER'
 file_env 'SPRING_LIQUIBASE_PASSWORD'
 file_env 'JHIPSTER_REGISTRY_PASSWORD'
 
-exec java ${JAVA_OPTS} -noverify -XX:+AlwaysPreTouch -cp /app/resources/:/app/classes/:/app/libs/* "io.github.jhipster.sample.JhipsterSampleApplicationApp"  "$@"
+# -XX:-UseBASE64Intrinsics turns off the JVM's hardware-accelerated Base64 decoding, to mitigate Java4Shell (CVE-2026-114938,
+# https://openjdk.org/groups/vulnerability/advisories/2026-11-17) until the JDK of the image is patched. It only costs Base64
+# speed, and it comes after JAVA_OPTS so an option there can't turn the intrinsic back on.
+exec java ${JAVA_OPTS} -XX:-UseBASE64Intrinsics -noverify -XX:+AlwaysPreTouch -cp /app/resources/:/app/classes/:/app/libs/* "io.github.jhipster.sample.JhipsterSampleApplicationApp"  "$@"
